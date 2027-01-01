@@ -11,10 +11,14 @@ const state = {
   gallery: [],
   reviews: [],
   filter: 'all',
+  galleryFilter: 'all',
   checkIn: '',
   checkOut: '',
   guests: 2,
   selectedRoom: null,
+  detailRoom: null,
+  detailPhotoIdx: 0,
+  lightboxItems: [],
   lightboxIndex: 0,
   lastBooking: null,
 };
@@ -240,21 +244,31 @@ function moveSegmentedThumb(container) {
 }
 
 function initFilterTabs() {
-  const tabs = document.getElementById('room-filter-tabs');
-  if (!tabs) return;
-  requestAnimationFrame(() => moveSegmentedThumb(tabs));
-  window.addEventListener('resize', () => moveSegmentedThumb(tabs), { passive: true });
-
-  tabs.addEventListener('click', (e) => {
-    const btn = e.target.closest('.segmented-btn');
-    if (!btn) return;
-    tabs.querySelectorAll('.segmented-btn').forEach((b) => {
-      b.classList.toggle('is-active', b === btn);
-      b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+  const bindSegmented = (id, dataAttr, onSelect) => {
+    const tabs = document.getElementById(id);
+    if (!tabs) return;
+    requestAnimationFrame(() => moveSegmentedThumb(tabs));
+    window.addEventListener('resize', () => moveSegmentedThumb(tabs), { passive: true });
+    tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.segmented-btn');
+      if (!btn) return;
+      tabs.querySelectorAll('.segmented-btn').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      moveSegmentedThumb(tabs);
+      onSelect(btn.dataset[dataAttr] || 'all');
     });
-    state.filter = btn.dataset.category || 'all';
-    moveSegmentedThumb(tabs);
+  };
+
+  bindSegmented('room-filter-tabs', 'category', (val) => {
+    state.filter = val;
     renderRooms();
+  });
+
+  bindSegmented('gallery-filter-tabs', 'gcat', (val) => {
+    state.galleryFilter = val;
+    renderGallery();
   });
 }
 
@@ -454,13 +468,40 @@ function renderRooms() {
     .join('');
 }
 
+function getFilteredGallery() {
+  return state.gallery.filter((item) =>
+    state.galleryFilter === 'all' ? true : item.category === state.galleryFilter,
+  );
+}
+
 function renderGallery() {
   const grid = document.getElementById('gallery-grid');
   if (!grid) return;
-  grid.innerHTML = state.gallery
-    .map(
-      (item, idx) => `
-      <button type="button" class="gallery-tile" data-lightbox-index="${idx}" aria-label="View ${escapeHtml(item.title)}">
+  const items = getFilteredGallery();
+  const note = document.getElementById('gallery-count-note');
+  if (note) {
+    note.textContent = `${items.length} photograph${items.length === 1 ? '' : 's'} · Tap any image for full screen`;
+  }
+
+  if (!items.length) {
+    grid.innerHTML = `<p class="section-note">No photographs in this category yet.</p>`;
+    return;
+  }
+
+  grid.innerHTML = items
+    .map((item, idx) => {
+      const spanClass =
+        state.galleryFilter === 'all'
+          ? idx === 0
+            ? 'is-feature'
+            : idx === 5
+              ? 'is-wide'
+              : ''
+          : idx === 0 && items.length >= 3
+            ? 'is-feature'
+            : '';
+      return `
+      <button type="button" class="gallery-tile ${spanClass}" data-lightbox-index="${idx}" aria-label="View ${escapeHtml(item.title)}">
         <img
           src="${escapeHtml(item.image_url)}"
           alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption || 'BN Palace Kolkata')}"
@@ -468,12 +509,19 @@ function renderGallery() {
           height="864"
           loading="lazy"
         />
+        <span class="gallery-expand-btn" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" />
+          </svg>
+        </span>
         <span class="gallery-overlay">
+          <span class="gallery-cat-label">${escapeHtml(item.category || 'hotel')}</span>
           <strong>${escapeHtml(item.title)}</strong>
+          ${item.caption ? `<span class="gallery-cap">${escapeHtml(item.caption)}</span>` : ''}
         </span>
       </button>
-    `,
-    )
+    `;
+    })
     .join('');
 }
 
@@ -559,46 +607,196 @@ async function refreshAvailability(scrollToRooms = false) {
 
 /* ---------- Room Detail Modal ---------- */
 
-function openRoomDetail(roomId) {
-  const room = state.rooms.find((r) => r.id === Number(roomId));
-  if (!room) return;
-  const dialog = document.getElementById('room-detail-dialog');
+function getAmenityIcon(label) {
+  const s = String(label || '').toLowerCase();
+  if (s.includes('wi-fi') || s.includes('wifi')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01"/></svg>';
+  }
+  if (s.includes('air') || s.includes('ac')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M7 8h10M8 16h8M6 19l-1 2M12 19v2M18 19l1 2"/></svg>';
+  }
+  if (s.includes('tv')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+  }
+  if (s.includes('tea') || s.includes('kettle') || s.includes('beverage') || s.includes('water')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>';
+  }
+  if (s.includes('bath') || s.includes('shower')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4ZM6 12V6a2 2 0 0 1 4 0"/></svg>';
+  }
+  if (s.includes('wardrobe') || s.includes('layout') || s.includes('spacious')) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M9 11h1M14 11h1"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+}
+
+function renderRoomDetailContent(room, photoIdx = 0) {
   const body = document.getElementById('room-detail-content');
-  const gallery = (room.gallery?.length ? room.gallery : [room.image_url]).slice(0, 3);
+  const gallery = (room.gallery?.length ? room.gallery : [room.image_url]).filter(Boolean);
+  state.detailRoom = room;
+  state.detailPhotoIdx = ((photoIdx % gallery.length) + gallery.length) % gallery.length;
+
   const avail = typeof room.available_units === 'number' ? room.available_units : room.total_units;
+  const soldOut = avail <= 0;
+  const isLow = avail > 0 && avail <= 2;
+  const nights = Math.max(1, calcNights(state.checkIn, state.checkOut));
+  const savings = room.rack_price > room.base_price ? room.rack_price - room.base_price : 0;
+  const waDigits = String(state.settings.whatsapp || '919330467877').replace(/\D+/g, '');
+  const waAsk = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+    `Hello BN Palace, I have a question about the ${room.name} (${formatPrettyDate(state.checkIn)} – ${formatPrettyDate(state.checkOut)}).`,
+  )}`;
 
   body.innerHTML = `
-    <div class="detail-gallery">
-      ${gallery.map((url) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(room.name)}" loading="lazy" />`).join('')}
-    </div>
-    <p class="eyebrow">${escapeHtml(room.category)} · ${room.area_sqft} sq ft</p>
-    <h1 class="modal-title" id="room-detail-title">${escapeHtml(room.name)}</h1>
-    <p class="lead-copy" style="margin: 10px 0 18px; font-size: 15px;">${escapeHtml(room.description)}</p>
-    <ul class="room-chips" style="margin-bottom: 22px;">
-      ${(room.amenities || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
-    </ul>
-    <div class="room-card-footer">
-      <div class="room-price-block">
-        <div class="room-price-line">
-          <span class="room-price-now">${formatINR(room.base_price)}</span>
-          ${room.rack_price > room.base_price ? `<span class="room-price-rack">${formatINR(room.rack_price)}</span>` : ''}
-        </div>
-        <span class="room-price-unit">per night · ${avail} available</span>
+    <div class="rd-media-col">
+      <div class="rd-stage" id="rd-stage" role="button" tabindex="0" aria-label="Open full-screen photo viewer">
+        <img id="rd-main-img" src="${escapeHtml(gallery[state.detailPhotoIdx])}" alt="${escapeHtml(room.name)} photograph ${state.detailPhotoIdx + 1}" />
+        ${gallery.length > 1 ? `
+          <button type="button" class="rd-stage-nav rd-stage-prev" id="rd-prev" aria-label="Previous room photo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="rd-stage-nav rd-stage-next" id="rd-next" aria-label="Next room photo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        ` : ''}
+        <span class="rd-photo-count" id="rd-photo-count">${state.detailPhotoIdx + 1} / ${gallery.length}</span>
       </div>
-      <button type="button" class="btn-pill btn-pill-primary" id="detail-reserve-btn" ${avail <= 0 ? 'disabled' : ''}>
-        ${avail <= 0 ? 'Sold Out' : 'Reserve This Room'}
-      </button>
+
+      ${gallery.length > 1 ? `
+        <div class="rd-thumbs" id="rd-thumbs">
+          ${gallery
+            .map(
+              (url, i) => `
+            <button type="button" class="rd-thumb ${i === state.detailPhotoIdx ? 'is-active' : ''}" data-rd-thumb="${i}" aria-label="View photo ${i + 1}">
+              <img src="${escapeHtml(url)}" alt="" />
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+      ` : ''}
+
+      <div class="rd-other-rooms">
+        <span class="rd-other-label">Compare</span>
+        ${state.rooms
+          .map(
+            (r) => `
+          <button type="button" class="rd-switch-pill ${r.id === room.id ? 'is-active' : ''}" data-rd-switch="${r.id}">
+            ${escapeHtml(r.name.replace(' Room', '').replace('Signature ', ''))}
+          </button>
+        `,
+          )
+          .join('')}
+      </div>
+    </div>
+
+    <div class="rd-info-col">
+      <div class="rd-scroll">
+        <div class="rd-top-meta">
+          <p class="eyebrow" style="margin:0;">${escapeHtml(room.category)} Suite</p>
+          <span class="rd-live-dot ${soldOut ? 'is-soldout' : isLow ? 'is-low' : ''}">
+            ${soldOut ? 'Sold Out' : isLow ? `Only ${avail} left` : `${avail} available`}
+          </span>
+        </div>
+
+        <h1 class="modal-title" id="room-detail-title">${escapeHtml(room.name)}</h1>
+        ${room.tagline ? `<p class="rd-tagline">${escapeHtml(room.tagline)}</p>` : ''}
+
+        <div class="rd-spec-grid">
+          <div class="rd-spec-tile"><span>Floor Area</span><strong>${room.area_sqft} sq ft</strong></div>
+          <div class="rd-spec-tile"><span>Bedding</span><strong>${escapeHtml(room.bed_type)}</strong></div>
+          <div class="rd-spec-tile"><span>Occupancy</span><strong>Up to ${room.max_adults + room.max_children} guests</strong></div>
+          <div class="rd-spec-tile"><span>Check-in / Out</span><strong>${escapeHtml(state.settings.check_in_time || '12:00 PM')} / ${escapeHtml(state.settings.check_out_time || '11:00 AM')}</strong></div>
+        </div>
+
+        <p class="rd-desc">${escapeHtml(room.description)}</p>
+
+        <h2 class="rd-subhead">In-Room Comforts</h2>
+        <ul class="rd-amenity-grid">
+          ${(room.amenities || []).map((a) => `<li>${getAmenityIcon(a)}<span>${escapeHtml(a)}</span></li>`).join('')}
+        </ul>
+
+        <div class="rd-perks">
+          <span><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 6l-8 8-4-4"/></svg>Direct rate · Pay at hotel on check-in (zero advance)</span>
+          <span><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 6l-8 8-4-4"/></svg>Free cancellation prior to arrival day</span>
+          <span><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 6l-8 8-4-4"/></svg>5 km from Kolkata Airport (CCU) · 24×7 front desk</span>
+        </div>
+      </div>
+
+      <div class="rd-action-bar">
+        <div class="room-price-block">
+          <div class="room-price-line">
+            <span class="room-price-now">${formatINR(room.base_price)}</span>
+            ${room.rack_price > room.base_price ? `<span class="room-price-rack">${formatINR(room.rack_price)}</span>` : ''}
+            ${savings > 0 ? `<span class="rd-save-pill">Save ${formatINR(savings)}</span>` : ''}
+          </div>
+          <span class="room-price-unit">per night${nights > 1 ? ` · ${formatINR(room.base_price * nights)} for ${nights}n` : ' · excl. GST'}</span>
+        </div>
+
+        <div class="rd-btns">
+          <a href="${waAsk}" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-outline btn-sm">Ask</a>
+          <button type="button" class="btn-pill btn-pill-primary btn-sm" id="detail-reserve-btn" ${soldOut ? 'disabled' : ''}>
+            ${soldOut ? 'Sold Out' : 'Reserve →'}
+          </button>
+        </div>
+      </div>
     </div>
   `;
 
+  const swapPhoto = (idx) => {
+    state.detailPhotoIdx = ((idx % gallery.length) + gallery.length) % gallery.length;
+    const img = body.querySelector('#rd-main-img');
+    img.src = gallery[state.detailPhotoIdx];
+    img.alt = `${room.name} photograph ${state.detailPhotoIdx + 1}`;
+    const count = body.querySelector('#rd-photo-count');
+    if (count) count.textContent = `${state.detailPhotoIdx + 1} / ${gallery.length}`;
+    body.querySelectorAll('[data-rd-thumb]').forEach((t, i) =>
+      t.classList.toggle('is-active', i === state.detailPhotoIdx),
+    );
+  };
+
+  body.querySelector('#rd-prev')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    swapPhoto(state.detailPhotoIdx - 1);
+  });
+  body.querySelector('#rd-next')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    swapPhoto(state.detailPhotoIdx + 1);
+  });
+  body.querySelectorAll('[data-rd-thumb]').forEach((btn) =>
+    btn.addEventListener('click', () => swapPhoto(Number(btn.dataset.rdThumb))),
+  );
+  body.querySelector('#rd-stage')?.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    openLightboxWithItems(
+      gallery.map((url, i) => ({
+        image_url: url,
+        title: room.name,
+        category: room.category,
+        caption: `${room.tagline || room.bed_type} · Photo ${i + 1} of ${gallery.length}`,
+      })),
+      state.detailPhotoIdx,
+    );
+  });
+  body.querySelectorAll('[data-rd-switch]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const next = state.rooms.find((r) => r.id === Number(btn.dataset.rdSwitch));
+      if (next) renderRoomDetailContent(next, 0);
+    }),
+  );
   body.querySelector('#detail-reserve-btn')?.addEventListener('click', () => {
-    dialog.close();
+    document.getElementById('room-detail-dialog').close();
     openBookingModal(room.id);
   });
-  dialog.showModal();
 }
 
-/* ---------- 3-Step Booking Modal ---------- */
+function openRoomDetail(roomId) {
+  const room = state.rooms.find((r) => r.id === Number(roomId));
+  if (!room) return;
+  renderRoomDetailContent(room, 0);
+  document.getElementById('room-detail-dialog').showModal();
+}
+
+/* ---------- 10x Checkout Flow ---------- */
 
 function getPricingFromBookingModal() {
   const room = state.selectedRoom;
@@ -616,8 +814,12 @@ function getPricingFromBookingModal() {
   const breakfastFee = Math.max(0, Number(state.settings.breakfast_fee ?? 199));
   const pickupFee = Math.max(0, Number(state.settings.airport_pickup_fee ?? 499));
 
-  const roomSubtotal = room.base_price * Math.max(1, nights) * roomsCount;
-  const breakfastTotal = includeBreakfast ? breakfastFee * adults * Math.max(1, nights) : 0;
+  const billNights = Math.max(1, nights);
+  const roomSubtotal = room.base_price * billNights * roomsCount;
+  const rackSubtotal = Math.max(room.rack_price || room.base_price, room.base_price) * billNights * roomsCount;
+  const savingsAmount = Math.max(0, rackSubtotal - roomSubtotal);
+  const breakfastPotential = breakfastFee * adults * billNights;
+  const breakfastTotal = includeBreakfast ? breakfastPotential : 0;
   const pickupTotal = airportPickup ? pickupFee : 0;
   const taxable = roomSubtotal + breakfastTotal;
   const taxAmount = Math.round((taxable * gstPct) / 100);
@@ -627,13 +829,18 @@ function getPricingFromBookingModal() {
     checkIn,
     checkOut,
     nights,
+    billNights,
     roomsCount,
     adults,
     children,
     includeBreakfast,
     airportPickup,
     gstPct,
+    breakfastFee,
+    pickupFee,
+    breakfastPotential,
     roomSubtotal,
+    savingsAmount,
     breakfastTotal,
     pickupTotal,
     taxAmount,
@@ -641,15 +848,63 @@ function getPricingFromBookingModal() {
   };
 }
 
+function updateStepperBounds() {
+  const room = state.selectedRoom;
+  const avail = room
+    ? typeof room.available_units === 'number'
+      ? Math.max(1, room.available_units)
+      : Math.max(1, room.total_units)
+    : 4;
+
+  const hint = document.getElementById('bk-avail-hint');
+  if (hint && room) {
+    const rawAvail = typeof room.available_units === 'number' ? room.available_units : room.total_units;
+    hint.textContent = rawAvail <= 2 ? `Only ${rawAvail} suite${rawAvail === 1 ? '' : 's'} left` : `${rawAvail} open`;
+  }
+
+  const bounds = {
+    'bk-rooms': { min: 1, max: Math.min(10, avail) },
+    'bk-adults': { min: 1, max: 12 },
+    'bk-children': { min: 0, max: 8 },
+  };
+
+  for (const [id, { min, max }] of Object.entries(bounds)) {
+    const input = document.getElementById(id);
+    const out = document.getElementById(`${id}-out`);
+    let val = Number(input.value) || min;
+    val = Math.min(max, Math.max(min, val));
+    input.value = String(val);
+    if (out) out.textContent = String(val);
+
+    document.querySelectorAll(`[data-step-target="${id}"]`).forEach((btn) => {
+      const dir = Number(btn.dataset.stepDir);
+      btn.disabled = (dir < 0 && val <= min) || (dir > 0 && val >= max);
+    });
+  }
+}
+
 function renderFareSummary() {
+  updateStepperBounds();
   const p = getPricingFromBookingModal();
   if (!p) return;
+
+  // Update add-on live price badges
+  const bfTag = document.getElementById('bk-breakfast-live');
+  if (bfTag) bfTag.textContent = `+${formatINR(p.breakfastPotential)}`;
+  const pkTag = document.getElementById('bk-pickup-live');
+  if (pkTag) pkTag.textContent = `+${formatINR(p.pickupFee)}`;
+
+  // Highlight active duration preset pill
+  document.querySelectorAll('[data-nights-preset]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.nightsPreset) === p.nights);
+  });
+
   const html = `
     <div class="fare-row">
-      <span>${formatINR(state.selectedRoom.base_price)} × ${Math.max(1, p.nights)} night${p.nights > 1 ? 's' : ''} × ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}</span>
+      <span>${formatINR(state.selectedRoom.base_price)} × ${p.billNights} night${p.billNights > 1 ? 's' : ''} × ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}</span>
       <strong>${formatINR(p.roomSubtotal)}</strong>
     </div>
-    ${p.breakfastTotal > 0 ? `<div class="fare-row"><span>Breakfast (${p.adults} adult${p.adults > 1 ? 's' : ''} × ${Math.max(1, p.nights)}n)</span><strong>${formatINR(p.breakfastTotal)}</strong></div>` : ''}
+    ${p.breakfastTotal > 0 ? `<div class="fare-row"><span>Breakfast (${p.adults} adult${p.adults > 1 ? 's' : ''} × ${p.billNights}n)</span><strong>${formatINR(p.breakfastTotal)}</strong></div>` : ''}
     ${p.pickupTotal > 0 ? `<div class="fare-row"><span>Airport pickup (CCU)</span><strong>${formatINR(p.pickupTotal)}</strong></div>` : ''}
     <div class="fare-row">
       <span>GST (${p.gstPct}%)</span>
@@ -660,10 +915,45 @@ function renderFareSummary() {
       <span>${formatINR(p.totalAmount)}</span>
     </div>
   `;
-  const target1 = document.getElementById('bk-fare-breakdown');
-  const target2 = document.getElementById('bk-fare-breakdown-2');
-  if (target1) target1.innerHTML = html;
-  if (target2) target2.innerHTML = html;
+
+  ['bk-fare-breakdown', 'bk-fare-breakdown-2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  });
+
+  ['bk-savings-banner', 'bk-savings-banner-2'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (p.savingsAmount > 0) {
+      el.textContent = `Direct booking perk · You save ${formatINR(p.savingsAmount)} vs rack rate`;
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
+  });
+
+  const recap = document.getElementById('bk-stay-recap');
+  if (recap) {
+    recap.innerHTML = `
+      <div>
+        <strong>${escapeHtml(state.selectedRoom.name)}</strong> · ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}
+        <br />
+        <span>${formatPrettyDate(p.checkIn)} → ${formatPrettyDate(p.checkOut)} (${p.billNights}n) · ${p.adults} adult${p.adults > 1 ? 's' : ''}${p.children ? `, ${p.children} child` : ''}</span>
+      </div>
+      <button type="button" class="btn-link" id="recap-edit-btn">Edit</button>
+    `;
+    recap.querySelector('#recap-edit-btn')?.addEventListener('click', () => setBookingStep(1));
+  }
+}
+
+function renderRoomPreviewCard(room) {
+  document.getElementById('bk-room-preview').innerHTML = `
+    <img src="${escapeHtml(room.image_url)}" alt="${escapeHtml(room.name)}" />
+    <div>
+      <h3>${escapeHtml(room.name)}</h3>
+      <p>${formatINR(room.base_price)} / night · ${escapeHtml(room.bed_type)} · ${room.area_sqft} sq ft</p>
+    </div>
+  `;
 }
 
 function setBookingStep(step) {
@@ -672,26 +962,38 @@ function setBookingStep(step) {
   const s3 = document.getElementById('booking-step-3');
   const label = document.getElementById('booking-step-label');
   const title = document.getElementById('booking-dialog-title');
-  const bar = document.getElementById('booking-progress-bar');
 
   s1.hidden = step !== 1;
   s2.hidden = step !== 2;
   s3.hidden = step !== 3;
 
+  [1, 2, 3].forEach((n) => {
+    const el = document.getElementById(`stepper-${n}`);
+    if (!el) return;
+    el.classList.toggle('is-active', n === step);
+    el.classList.toggle('is-done', n < step);
+    if (n === step) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  });
+
+  const fill1 = document.getElementById('stepper-fill-1');
+  const fill2 = document.getElementById('stepper-fill-2');
+  if (fill1) fill1.style.width = step >= 2 ? '100%' : '0%';
+  if (fill2) fill2.style.width = step >= 3 ? '100%' : '0%';
+
   if (step === 1) {
-    label.textContent = 'Step 1 of 2 · Review Stay';
-    title.textContent = 'Reserve your stay';
-    bar.style.width = '50%';
+    label.textContent = 'Direct Reservation · Step 1 of 2';
+    title.textContent = 'Craft your stay';
   } else if (step === 2) {
-    label.textContent = 'Step 2 of 2 · Guest Details';
-    title.textContent = 'Complete your reservation';
-    bar.style.width = '88%';
+    label.textContent = 'Direct Reservation · Step 2 of 2';
+    title.textContent = 'Guest details';
     document.getElementById('guest-name')?.focus();
   } else {
-    label.textContent = 'Reservation Confirmed';
-    title.textContent = 'We look forward to welcoming you';
-    bar.style.width = '100%';
+    label.textContent = 'Booking Confirmed · BN Palace';
+    title.textContent = 'Your boarding pass';
   }
+
+  document.getElementById('booking-dialog').scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function openBookingModal(roomId) {
@@ -699,25 +1001,31 @@ function openBookingModal(roomId) {
   if (!room) return;
   state.selectedRoom = room;
 
-  const dialog = document.getElementById('booking-dialog');
-  document.getElementById('bk-room-preview').innerHTML = `
-    <img src="${escapeHtml(room.image_url)}" alt="${escapeHtml(room.name)}" />
-    <div>
-      <h3>${escapeHtml(room.name)}</h3>
-      <p>${formatINR(room.base_price)} / night · ${escapeHtml(room.bed_type)} · ${room.area_sqft} sq ft</p>
-    </div>
-  `;
+  renderRoomPreviewCard(room);
+
+  const select = document.getElementById('bk-room-select');
+  if (select) {
+    select.innerHTML = state.rooms
+      .map((r) => {
+        const diff = r.base_price - room.base_price;
+        const diffLabel = r.id === room.id ? 'Selected' : diff > 0 ? `+${formatINR(diff)}/n` : `-${formatINR(Math.abs(diff))}/n`;
+        const avail = typeof r.available_units === 'number' ? r.available_units : r.total_units;
+        return `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''} ${avail <= 0 ? 'disabled' : ''}>${escapeHtml(r.name)} — ${formatINR(r.base_price)}/n (${avail <= 0 ? 'Sold out' : diffLabel})</option>`;
+      })
+      .join('');
+  }
 
   document.getElementById('bk-checkin').value = state.checkIn;
   document.getElementById('bk-checkout').value = state.checkOut;
-  document.getElementById('bk-adults').value = String(Math.min(6, Math.max(1, state.guests)));
+  document.getElementById('bk-adults').value = String(Math.min(12, Math.max(1, state.guests)));
+  document.getElementById('bk-children').value = '0';
   document.getElementById('bk-rooms').value = '1';
   document.getElementById('bk-step1-error').hidden = true;
   document.getElementById('bk-submit-error').hidden = true;
 
   renderFareSummary();
   setBookingStep(1);
-  dialog.showModal();
+  document.getElementById('booking-dialog').showModal();
 }
 
 function buildWhatsappUrl(booking) {
@@ -730,6 +1038,7 @@ function buildWhatsappUrl(booking) {
     `• Check-in: ${formatPrettyDate(booking.check_in)}`,
     `• Check-out: ${formatPrettyDate(booking.check_out)} (${booking.nights} night${booking.nights > 1 ? 's' : ''})`,
     `• Guests: ${booking.adults} adult${booking.adults > 1 ? 's' : ''}${booking.children ? `, ${booking.children} child` : ''}`,
+    `• Arrival: ${booking.arrival_time || '12:00 PM – 3:00 PM'}`,
     `• Name: ${booking.guest_name}`,
     `• Phone: ${booking.guest_phone}`,
     `• Total (Pay at Hotel): ${formatINR(booking.total_amount)}`,
@@ -737,37 +1046,103 @@ function buildWhatsappUrl(booking) {
   return `https://wa.me/${wa}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
+function downloadBookingIcs(booking) {
+  const cleanDate = (iso) => String(iso).replace(/-/g, '');
+  const address = `${state.settings.address_line1 || 'Plot No. 701, Sukanta Pally West'}, ${state.settings.address_line2 || 'Belghoria Expressway'}, ${state.settings.city_postal || 'Kolkata 700065'}`;
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//BN Palace Patra Group//Booking//EN',
+    'BEGIN:VEVENT',
+    `UID:${booking.code}@bnpalacekolkata.com`,
+    `DTSTART;VALUE=DATE:${cleanDate(booking.check_in)}`,
+    `DTEND;VALUE=DATE:${cleanDate(booking.check_out)}`,
+    `SUMMARY:Stay at BN Palace (${booking.room_name})`,
+    `LOCATION:${address}`,
+    `DESCRIPTION:Ref: ${booking.code} | Guest: ${booking.guest_name} | Total (Pay at Hotel): INR ${booking.total_amount}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `BN-Palace-${booking.code}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 function renderConfirmationPass(booking) {
   const body = document.getElementById('booking-confirmation-body');
   body.innerHTML = `
-    <div class="pass-header">
-      <div class="pass-check" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <div class="bp-hero">
+      <div class="bp-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h2 class="modal-title" style="font-size: 28px;">Booking Request Received</h2>
-      <p class="section-note" style="margin-top: 6px;">Saved securely. Pay at the hotel front desk upon arrival.</p>
-      <div class="pass-code">${escapeHtml(booking.code)}</div>
+      <h2>Reservation Received</h2>
+      <p>Saved directly to our front desk ledger. No prepayment needed — pay at the hotel upon arrival.</p>
+      <button type="button" class="bp-ref-btn" id="bp-copy-ref" title="Copy booking reference">
+        <span>${escapeHtml(booking.code)}</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
     </div>
 
-    <dl class="pass-grid">
-      <div><dt>Guest</dt><dd>${escapeHtml(booking.guest_name)}</dd></div>
-      <div><dt>Room</dt><dd>${escapeHtml(booking.room_name)} × ${booking.rooms_count}</dd></div>
-      <div><dt>Check-in</dt><dd>${formatPrettyDate(booking.check_in)} (${escapeHtml(state.settings.check_in_time || '12:00 PM')})</dd></div>
-      <div><dt>Check-out</dt><dd>${formatPrettyDate(booking.check_out)} (${escapeHtml(state.settings.check_out_time || '11:00 AM')})</dd></div>
-      <div><dt>Guests</dt><dd>${booking.adults} adult${booking.adults > 1 ? 's' : ''}${booking.children ? `, ${booking.children} child` : ''}</dd></div>
-      <div><dt>Total Payable</dt><dd>${formatINR(booking.total_amount)}</dd></div>
-    </dl>
+    <div class="bp-tear" aria-hidden="true"><span class="bp-tear-left"></span></div>
 
-    <div class="pass-actions">
-      <a class="btn-pill btn-pill-primary" href="${buildWhatsappUrl(booking)}" target="_blank" rel="noopener noreferrer">
-        Share on WhatsApp
-      </a>
-      <button type="button" class="btn-pill btn-pill-outline" id="pass-print-btn">Print Receipt</button>
-      <button type="button" class="btn-text" data-close-dialog="booking-dialog">Done</button>
+    <div class="bp-body">
+      <div class="bp-timeline">
+        <div>
+          <small>Check-in</small>
+          <strong>${formatPrettyDate(booking.check_in)}</strong>
+          <span>From ${escapeHtml(state.settings.check_in_time || '12:00 PM')}</span>
+        </div>
+        <span class="bp-nights-pill">${booking.nights} night${booking.nights > 1 ? 's' : ''}</span>
+        <div>
+          <small>Check-out</small>
+          <strong>${formatPrettyDate(booking.check_out)}</strong>
+          <span>Until ${escapeHtml(state.settings.check_out_time || '11:00 AM')}</span>
+        </div>
+      </div>
+
+      <dl class="pass-grid">
+        <div><dt>Guest</dt><dd>${escapeHtml(booking.guest_name)}</dd></div>
+        <div><dt>Phone</dt><dd>${escapeHtml(booking.guest_phone)}</dd></div>
+        <div><dt>Suite</dt><dd>${escapeHtml(booking.room_name)} × ${booking.rooms_count}</dd></div>
+        <div><dt>Guests</dt><dd>${booking.adults} adult${booking.adults > 1 ? 's' : ''}${booking.children ? `, ${booking.children} child` : ''}</dd></div>
+        <div><dt>Arrival Window</dt><dd>${escapeHtml(booking.arrival_time)}</dd></div>
+        <div><dt>Total Payable</dt><dd>${formatINR(booking.total_amount)} (incl. GST)</dd></div>
+      </dl>
+
+      <div class="pass-actions">
+        <a class="btn-pill btn-pill-primary" href="${buildWhatsappUrl(booking)}" target="_blank" rel="noopener noreferrer">
+          Confirm on WhatsApp
+        </a>
+        <button type="button" class="btn-pill btn-pill-outline" id="pass-ics-btn">Add to Calendar</button>
+        <button type="button" class="btn-pill btn-pill-outline" id="pass-print-btn">Print Pass</button>
+        <button type="button" class="btn-text" data-close-dialog="booking-dialog">Done</button>
+      </div>
+
+      <p class="bp-address-note">
+        <strong>BN Palace · Patra Group:</strong> ${escapeHtml(state.settings.address_line1 || 'Plot No. 701, Sukanta Pally West')}, ${escapeHtml(state.settings.city_postal || 'Kolkata 700065')} · Need directions? Call ${escapeHtml(state.settings.phone || '+91 93304 67877')}.
+      </p>
     </div>
   `;
+
+  body.querySelector('#bp-copy-ref')?.addEventListener('click', () => {
+    navigator.clipboard?.writeText(booking.code);
+    showToast(`Copied ${booking.code}`);
+  });
+  body.querySelector('#pass-ics-btn')?.addEventListener('click', () => {
+    downloadBookingIcs(booking);
+    showToast('Calendar invite downloaded');
+  });
   body.querySelector('#pass-print-btn')?.addEventListener('click', () => window.print());
 }
 
@@ -785,8 +1160,57 @@ function initBookingModal() {
     renderFareSummary();
   };
 
-  ['bk-checkin', 'bk-checkout', 'bk-rooms', 'bk-adults', 'bk-children', 'bk-breakfast', 'bk-pickup'].forEach((id) => {
+  ['bk-checkin', 'bk-checkout', 'bk-breakfast', 'bk-pickup'].forEach((id) => {
     document.getElementById(id)?.addEventListener('change', syncDates);
+  });
+
+  // Inline suite upgrade switcher
+  document.getElementById('bk-room-select')?.addEventListener('change', (e) => {
+    const next = state.rooms.find((r) => r.id === Number(e.target.value));
+    if (!next) return;
+    state.selectedRoom = next;
+    renderRoomPreviewCard(next);
+    renderFareSummary();
+  });
+
+  // Quick duration preset pills
+  document.querySelectorAll('[data-nights-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.nightsPreset);
+      if (!checkin.value) checkin.value = toIsoDate(new Date());
+      checkout.value = addDays(checkin.value, n);
+      syncDates();
+    });
+  });
+
+  // Tactile +/- pill steppers
+  document.querySelectorAll('[data-step-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.stepTarget;
+      const dir = Number(btn.dataset.stepDir);
+      const input = document.getElementById(id);
+      input.value = String((Number(input.value) || 0) + dir);
+      renderFareSummary();
+    });
+  });
+
+  // Arrival window pill selector sync
+  document.getElementById('arrival-pills')?.addEventListener('change', (e) => {
+    if (e.target.name === 'arrival_window') {
+      document.getElementById('guest-arrival').value = e.target.value;
+    }
+  });
+
+  // Special request quick-insert chips
+  document.getElementById('request-chips')?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.req-chip');
+    if (!chip) return;
+    const area = document.getElementById('guest-requests');
+    const addition = chip.dataset.req;
+    if (!area.value.includes(addition.trim())) {
+      area.value = area.value ? `${area.value.trim()} · ${addition}` : addition;
+    }
+    area.focus();
   });
 
   document.getElementById('bk-next-btn')?.addEventListener('click', () => {
@@ -815,9 +1239,10 @@ function initBookingModal() {
 
     const submitErr = document.getElementById('bk-submit-error');
     const confirmBtn = document.getElementById('bk-confirm-btn');
+    const labelSpan = confirmBtn.querySelector('.btn-label');
     submitErr.hidden = true;
     confirmBtn.disabled = true;
-    confirmBtn.textContent = 'Confirming…';
+    if (labelSpan) labelSpan.textContent = 'Securing your suite…';
 
     try {
       const p = getPricingFromBookingModal();
@@ -868,7 +1293,7 @@ function initBookingModal() {
       submitErr.hidden = false;
     } finally {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = 'Confirm Reservation';
+      if (labelSpan) labelSpan.textContent = 'Confirm Reservation';
     }
   });
 }
@@ -983,28 +1408,76 @@ function initMyBookings() {
   });
 }
 
-/* ---------- Fullscreen Gallery Lightbox ---------- */
+/* ---------- Cinema Gallery Lightbox ---------- */
+
+function renderLightboxStrip() {
+  const strip = document.getElementById('lightbox-strip');
+  if (!strip) return;
+  const items = state.lightboxItems;
+  strip.innerHTML = items
+    .map(
+      (it, i) => `
+      <button type="button" class="lb-thumb ${i === state.lightboxIndex ? 'is-active' : ''}" data-lb-thumb="${i}" aria-label="View ${escapeHtml(it.title)}">
+        <img src="${escapeHtml(it.image_url)}" alt="" />
+      </button>
+    `,
+    )
+    .join('');
+}
 
 function showLightbox(index) {
-  if (!state.gallery.length) return;
-  state.lightboxIndex = (index + state.gallery.length) % state.gallery.length;
-  const item = state.gallery[state.lightboxIndex];
+  const items = state.lightboxItems.length ? state.lightboxItems : getFilteredGallery();
+  if (!items.length) return;
+  state.lightboxItems = items;
+  state.lightboxIndex = ((index % items.length) + items.length) % items.length;
+  const item = items[state.lightboxIndex];
+
   const img = document.getElementById('lightbox-img');
-  img.src = item.image_url;
-  img.alt = item.title;
-  document.getElementById('lightbox-title').textContent = item.title;
+  img.classList.add('is-swapping');
+  setTimeout(() => {
+    img.src = item.image_url;
+    img.alt = item.title;
+    img.classList.remove('is-swapping');
+  }, 90);
+
+  document.getElementById('lightbox-title').textContent = item.title || '';
   document.getElementById('lightbox-caption').textContent = item.caption || '';
+  document.getElementById('lightbox-counter').textContent = `${String(state.lightboxIndex + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+  document.getElementById('lightbox-category').textContent = item.category || 'Hotel';
+
+  const strip = document.getElementById('lightbox-strip');
+  if (strip && strip.children.length !== items.length) {
+    renderLightboxStrip();
+  }
+  strip?.querySelectorAll('[data-lb-thumb]').forEach((btn, i) => {
+    const active = i === state.lightboxIndex;
+    btn.classList.toggle('is-active', active);
+    if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  });
 
   const dialog = document.getElementById('lightbox-dialog');
   if (!dialog.open) dialog.showModal();
+}
+
+function openLightboxWithItems(items, startIndex = 0) {
+  state.lightboxItems = items;
+  renderLightboxStrip();
+  showLightbox(startIndex);
 }
 
 function initLightbox() {
   document.getElementById('gallery-grid')?.addEventListener('click', (e) => {
     const tile = e.target.closest('[data-lightbox-index]');
     if (!tile) return;
-    showLightbox(Number(tile.dataset.lightboxIndex));
+    openLightboxWithItems(getFilteredGallery(), Number(tile.dataset.lightboxIndex));
   });
+
+  document.getElementById('lightbox-strip')?.addEventListener('click', (e) => {
+    const thumb = e.target.closest('[data-lb-thumb]');
+    if (!thumb) return;
+    showLightbox(Number(thumb.dataset.lbThumb));
+  });
+
   document.getElementById('lightbox-prev')?.addEventListener('click', () => showLightbox(state.lightboxIndex - 1));
   document.getElementById('lightbox-next')?.addEventListener('click', () => showLightbox(state.lightboxIndex + 1));
 
@@ -1013,6 +1486,19 @@ function initLightbox() {
     if (e.key === 'ArrowLeft') showLightbox(state.lightboxIndex - 1);
     if (e.key === 'ArrowRight') showLightbox(state.lightboxIndex + 1);
   });
+
+  // Smooth touch swipe support
+  const stage = document.getElementById('lightbox-stage');
+  let touchStartX = 0;
+  stage?.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.clientX || 0;
+  }, { passive: true });
+  stage?.addEventListener('touchend', (e) => {
+    const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+    if (Math.abs(dx) > 48) {
+      showLightbox(dx < 0 ? state.lightboxIndex + 1 : state.lightboxIndex - 1);
+    }
+  }, { passive: true });
 }
 
 /* ---------- Initialize App ---------- */

@@ -275,8 +275,16 @@
             <div>
               <p class="eyebrow">Visual Tour</p>
               <h2 class="section-title" id="gallery-heading">Inside BN Palace</h2>
+              <p class="section-note" id="gallery-count-note" style="margin-top: 8px;">Curated photography · Tap any image for full screen</p>
             </div>
-            <p class="section-note">Tap any photograph to view full screen.</p>
+            <div class="segmented gallery-segmented" role="tablist" aria-label="Filter gallery photos" id="gallery-filter-tabs">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" role="tab" aria-selected="true" data-gcat="all" class="segmented-btn is-active">All</button>
+              <button type="button" role="tab" aria-selected="false" data-gcat="rooms" class="segmented-btn">Rooms</button>
+              <button type="button" role="tab" aria-selected="false" data-gcat="spaces" class="segmented-btn">Spaces</button>
+              <button type="button" role="tab" aria-selected="false" data-gcat="exterior" class="segmented-btn">Exterior</button>
+              <button type="button" role="tab" aria-selected="false" data-gcat="dining" class="segmented-btn">Dining</button>
+            </div>
           </div>
           <div class="gallery-grid" id="gallery-grid">
             <!-- Populated live from /api/bootstrap -->
@@ -406,112 +414,201 @@
       </div>
     </dialog>
 
-    <!-- Room Detail Quick-View Modal -->
-    <dialog class="modal-dialog modal-lg" id="room-detail-dialog" closedby="any" aria-labelledby="room-detail-title">
-      <div class="modal-shell">
-        <button type="button" class="icon-btn modal-close" data-close-dialog="room-detail-dialog" aria-label="Close room details">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-        <div id="room-detail-content"></div>
-      </div>
+    <!-- Room Detail Quick-View Modal (10x Suite Dossier) -->
+    <dialog class="modal-dialog modal-xl room-detail-dialog" id="room-detail-dialog" closedby="any" aria-labelledby="room-detail-title">
+      <button type="button" class="icon-btn rd-floating-close" data-close-dialog="room-detail-dialog" aria-label="Close room details">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+      <div id="room-detail-content" class="rd-layout"></div>
     </dialog>
 
-    <!-- Multi-Step Reservation Modal -->
-    <dialog class="modal-dialog modal-lg" id="booking-dialog" closedby="any" aria-labelledby="booking-dialog-title">
-      <div class="modal-shell">
-        <div class="modal-header">
+    <!-- Multi-Step Reservation Modal (10x Checkout Experience) -->
+    <dialog class="modal-dialog modal-xl booking-dialog" id="booking-dialog" closedby="any" aria-labelledby="booking-dialog-title">
+      <div class="modal-shell checkout-shell">
+        <div class="modal-header checkout-header">
           <div>
-            <p class="eyebrow" id="booking-step-label">Step 1 of 2 · Review Stay</p>
-            <h1 class="modal-title" id="booking-dialog-title">Reserve your stay</h1>
+            <p class="eyebrow" id="booking-step-label">Direct Reservation · BN Palace</p>
+            <h1 class="modal-title" id="booking-dialog-title">Craft your stay</h1>
           </div>
-          <button type="button" class="icon-btn" data-close-dialog="booking-dialog" aria-label="Close booking">
+          <button type="button" class="icon-btn checkout-close" data-close-dialog="booking-dialog" aria-label="Close booking">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </div>
 
-        <div class="step-progress" aria-hidden="true">
-          <div class="step-progress-bar" id="booking-progress-bar"></div>
-        </div>
+        <!-- Labeled 3-Step Visual Stepper -->
+        <nav aria-label="Reservation progress" class="checkout-stepper">
+          <ol class="stepper-list">
+            <li class="stepper-item is-active" id="stepper-1" aria-current="step">
+              <span class="stepper-dot">1</span>
+              <span class="stepper-text">Stay &amp; Extras</span>
+            </li>
+            <li class="stepper-line" aria-hidden="true"><span id="stepper-fill-1"></span></li>
+            <li class="stepper-item" id="stepper-2">
+              <span class="stepper-dot">2</span>
+              <span class="stepper-text">Guest Details</span>
+            </li>
+            <li class="stepper-line" aria-hidden="true"><span id="stepper-fill-2"></span></li>
+            <li class="stepper-item" id="stepper-3">
+              <span class="stepper-dot">3</span>
+              <span class="stepper-text">Confirmed</span>
+            </li>
+          </ol>
+        </nav>
 
-        <!-- Step 1: Dates, Room, Add-ons & Fare Breakdown -->
+        <!-- Step 1: Stay, Room Switcher, Tactile Steppers & Add-ons -->
         <div class="booking-step" id="booking-step-1">
-          <div class="booking-layout">
+          <div class="booking-layout checkout-layout">
             <div class="booking-form-col">
-              <div class="mini-room-card" id="bk-room-preview"></div>
-
-              <div class="form-grid-2">
-                <div class="field">
-                  <label for="bk-checkin">Check-in</label>
-                  <input type="date" id="bk-checkin" required />
-                </div>
-                <div class="field">
-                  <label for="bk-checkout">Check-out</label>
-                  <input type="date" id="bk-checkout" required />
+              <!-- Room Preview & Upgrade Switcher -->
+              <div class="checkout-room-panel">
+                <div class="mini-room-card" id="bk-room-preview"></div>
+                <div class="room-switch-wrap">
+                  <label for="bk-room-select">Change or upgrade suite</label>
+                  <select id="bk-room-select" aria-label="Select room type"></select>
                 </div>
               </div>
 
-              <div class="form-grid-3">
-                <div class="field">
-                  <label for="bk-rooms">Rooms</label>
-                  <select id="bk-rooms">
-                    <option value="1">1 Room</option>
-                    <option value="2">2 Rooms</option>
-                    <option value="3">3 Rooms</option>
-                    <option value="4">4 Rooms</option>
-                  </select>
+              <!-- Dates + Quick Duration Presets -->
+              <div class="checkout-card">
+                <div class="checkout-card-head">
+                  <h2>Your Dates</h2>
+                  <div class="preset-pills" role="group" aria-label="Quick stay duration">
+                    <button type="button" class="preset-pill" data-nights-preset="1">1 Night</button>
+                    <button type="button" class="preset-pill" data-nights-preset="2">2 Nights</button>
+                    <button type="button" class="preset-pill" data-nights-preset="3">3 Nights</button>
+                  </div>
                 </div>
-                <div class="field">
-                  <label for="bk-adults">Adults</label>
-                  <select id="bk-adults">
-                    <option value="1">1 Adult</option>
-                    <option value="2" selected>2 Adults</option>
-                    <option value="3">3 Adults</option>
-                    <option value="4">4 Adults</option>
-                    <option value="5">5 Adults</option>
-                    <option value="6">6 Adults</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="bk-children">Children</label>
-                  <select id="bk-children">
-                    <option value="0" selected>0</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                  </select>
+                <div class="form-grid-2">
+                  <div class="field compact-field">
+                    <label for="bk-checkin">Check-in · 12:00 PM</label>
+                    <input type="date" id="bk-checkin" required />
+                  </div>
+                  <div class="field compact-field">
+                    <label for="bk-checkout">Check-out · 11:00 AM</label>
+                    <input type="date" id="bk-checkout" required />
+                  </div>
                 </div>
               </div>
 
-              <div class="addon-group">
-                <label class="switch-row" for="bk-breakfast">
-                  <div>
-                    <strong>Morning Breakfast</strong>
-                    <span>Fresh tea &amp; breakfast · ₹<span id="bk-breakfast-rate">199</span> / adult / night</span>
+              <!-- Tactile Pill Steppers -->
+              <div class="checkout-card">
+                <div class="checkout-card-head">
+                  <h2>Rooms &amp; Guests</h2>
+                  <span class="checkout-hint" id="bk-avail-hint"></span>
+                </div>
+                <div class="stepper-controls-grid">
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Rooms</strong>
+                      <span>Private suites</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="bk-rooms" data-step-dir="-1" aria-label="Decrease rooms">−</button>
+                      <output id="bk-rooms-out" for="bk-rooms">1</output>
+                      <button type="button" class="counter-btn" data-step-target="bk-rooms" data-step-dir="1" aria-label="Increase rooms">+</button>
+                    </div>
+                    <input type="hidden" id="bk-rooms" value="1" />
                   </div>
-                  <input type="checkbox" id="bk-breakfast" class="ios-switch" />
-                </label>
 
-                <label class="switch-row" for="bk-pickup">
-                  <div>
-                    <strong>Airport Pickup (CCU)</strong>
-                    <span>One-way private cab from Kolkata Airport · ₹<span id="bk-pickup-rate">499</span></span>
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Adults</strong>
+                      <span>Ages 13+</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="bk-adults" data-step-dir="-1" aria-label="Decrease adults">−</button>
+                      <output id="bk-adults-out" for="bk-adults">2</output>
+                      <button type="button" class="counter-btn" data-step-target="bk-adults" data-step-dir="1" aria-label="Increase adults">+</button>
+                    </div>
+                    <input type="hidden" id="bk-adults" value="2" />
                   </div>
-                  <input type="checkbox" id="bk-pickup" class="ios-switch" />
-                </label>
+
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Children</strong>
+                      <span>Ages 0–12</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="bk-children" data-step-dir="-1" aria-label="Decrease children">−</button>
+                      <output id="bk-children-out" for="bk-children">0</output>
+                      <button type="button" class="counter-btn" data-step-target="bk-children" data-step-dir="1" aria-label="Increase children">+</button>
+                    </div>
+                    <input type="hidden" id="bk-children" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Comfort Add-ons -->
+              <div class="checkout-card">
+                <div class="checkout-card-head">
+                  <h2>Enhance Your Stay</h2>
+                  <span class="checkout-hint">Optional</span>
+                </div>
+                <div class="addon-group">
+                  <label class="switch-row addon-row" for="bk-breakfast">
+                    <span class="addon-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 8h1a4 4 0 0 1 0 8h-1" />
+                        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                        <path d="M6 2v3M10 2v3M14 2v3" />
+                      </svg>
+                    </span>
+                    <div class="addon-copy">
+                      <strong>Morning Tea &amp; Breakfast</strong>
+                      <span>Fresh Darjeeling tea &amp; plated breakfast · ₹<span id="bk-breakfast-rate">199</span>/adult/night</span>
+                    </div>
+                    <span class="addon-price-tag" id="bk-breakfast-live">+₹0</span>
+                    <input type="checkbox" id="bk-breakfast" class="ios-switch" />
+                  </label>
+
+                  <label class="switch-row addon-row" for="bk-pickup">
+                    <span class="addon-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+                      </svg>
+                    </span>
+                    <div class="addon-copy">
+                      <strong>Private Airport Pickup (CCU)</strong>
+                      <span>Meet-and-greet AC cab from Kolkata Airport · ₹<span id="bk-pickup-rate">499</span></span>
+                    </div>
+                    <span class="addon-price-tag" id="bk-pickup-live">+₹0</span>
+                    <input type="checkbox" id="bk-pickup" class="ios-switch" />
+                  </label>
+                </div>
               </div>
             </div>
 
-            <aside class="fare-card" aria-label="Price summary">
-              <h2 class="fare-heading">Fare Summary</h2>
+            <aside class="fare-card checkout-fare" aria-label="Price summary">
+              <div class="fare-card-top">
+                <h2 class="fare-heading">Fare Summary</h2>
+                <span class="direct-badge">Direct Rate</span>
+              </div>
+              <div id="bk-savings-banner" class="savings-banner" hidden></div>
               <div id="bk-fare-breakdown" class="fare-lines"></div>
-              <p class="fare-note">Pay at the hotel on check-in. Free cancellation before arrival day.</p>
-              <button type="button" class="btn-pill btn-pill-primary full-w" id="bk-next-btn">
-                Continue to Guest Details
+              <button type="button" class="btn-pill btn-pill-primary full-w checkout-cta" id="bk-next-btn">
+                <span>Continue to Guest Details</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
               </button>
+              <ul class="trust-list">
+                <li>
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                  No prepayment · Pay at hotel
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                  Free cancellation before check-in day
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                  Instant WhatsApp &amp; reference confirmation
+                </li>
+              </ul>
               <p class="form-alert" id="bk-step1-error" role="alert" hidden></p>
             </aside>
           </div>
@@ -519,111 +616,133 @@
 
         <!-- Step 2: Guest Details -->
         <form class="booking-step" id="booking-step-2" hidden novalidate>
-          <div class="booking-layout">
+          <div class="booking-layout checkout-layout">
             <div class="booking-form-col">
-              <div class="field">
-                <label for="guest-name">Full name <span aria-hidden="true">*</span></label>
-                <input
-                  type="text"
-                  id="guest-name"
-                  name="guest_name"
-                  required
-                  minlength="2"
-                  maxlength="120"
-                  autocomplete="name"
-                  enterkeyhint="next"
-                  data-error="guest-name-error"
-                  placeholder="As shown on your government ID"
-                />
-                <span class="error-msg" id="guest-name-error">
-                  <span role="img" aria-label="Error">!</span> Please enter your full name.
-                </span>
-              </div>
+              <!-- Compact Stay Recap Bar -->
+              <div class="stay-recap-bar" id="bk-stay-recap"></div>
 
-              <div class="form-grid-2">
+              <div class="checkout-card">
+                <h2 class="checkout-section-h">Primary Guest</h2>
                 <div class="field">
-                  <label for="guest-phone">Mobile number <span aria-hidden="true">*</span></label>
-                  <span class="hint" id="guest-phone-hint">10-digit WhatsApp or phone number</span>
+                  <label for="guest-name">Full name <span aria-hidden="true">*</span></label>
                   <input
-                    type="tel"
-                    id="guest-phone"
-                    name="guest_phone"
+                    type="text"
+                    id="guest-name"
+                    name="guest_name"
                     required
-                    inputmode="tel"
-                    autocomplete="tel"
-                    pattern="[0-9+\-\s()]{10,18}"
+                    minlength="2"
+                    maxlength="120"
+                    autocomplete="name"
                     enterkeyhint="next"
-                    aria-describedby="guest-phone-hint"
-                    data-error="guest-phone-error"
-                    placeholder="+91 98765 43210"
+                    data-error="guest-name-error"
+                    placeholder="As shown on your government ID"
                   />
-                  <span class="error-msg" id="guest-phone-error">
-                    <span role="img" aria-label="Error">!</span> Enter a valid 10-digit phone number.
+                  <span class="error-msg" id="guest-name-error">
+                    <span role="img" aria-label="Error">!</span> Please enter your full name.
                   </span>
                 </div>
 
-                <div class="field">
-                  <label for="guest-email">Email address</label>
-                  <span class="hint" id="guest-email-hint">Optional — for confirmation copy</span>
-                  <input
-                    type="email"
-                    id="guest-email"
-                    name="guest_email"
-                    autocomplete="email"
-                    autocorrect="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    enterkeyhint="next"
-                    aria-describedby="guest-email-hint"
-                    data-error="guest-email-error"
-                    placeholder="you@example.com"
-                  />
-                  <span class="error-msg" id="guest-email-error">
-                    <span role="img" aria-label="Error">!</span> Enter an email like you@example.com.
-                  </span>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="guest-phone">Mobile / WhatsApp <span aria-hidden="true">*</span></label>
+                    <span class="hint" id="guest-phone-hint">Used for instant confirmation &amp; directions</span>
+                    <input
+                      type="tel"
+                      id="guest-phone"
+                      name="guest_phone"
+                      required
+                      inputmode="tel"
+                      autocomplete="tel"
+                      pattern="[0-9+\-\s()]{10,18}"
+                      enterkeyhint="next"
+                      aria-describedby="guest-phone-hint"
+                      data-error="guest-phone-error"
+                      placeholder="+91 98765 43210"
+                    />
+                    <span class="error-msg" id="guest-phone-error">
+                      <span role="img" aria-label="Error">!</span> Enter a valid 10-digit phone number.
+                    </span>
+                  </div>
+
+                  <div class="field">
+                    <label for="guest-email">Email address</label>
+                    <span class="hint" id="guest-email-hint">Optional — for digital receipt copy</span>
+                    <input
+                      type="email"
+                      id="guest-email"
+                      name="guest_email"
+                      autocomplete="email"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      aria-describedby="guest-email-hint"
+                      data-error="guest-email-error"
+                      placeholder="you@example.com"
+                    />
+                    <span class="error-msg" id="guest-email-error">
+                      <span role="img" aria-label="Error">!</span> Enter an email like you@example.com.
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div class="field">
-                <label for="guest-arrival">Estimated arrival time</label>
-                <select id="guest-arrival" name="arrival_time">
-                  <option value="12:00 PM – 3:00 PM">12:00 PM – 3:00 PM</option>
-                  <option value="3:00 PM – 6:00 PM">3:00 PM – 6:00 PM</option>
-                  <option value="6:00 PM – 9:00 PM">6:00 PM – 9:00 PM</option>
-                  <option value="9:00 PM – 12:00 AM">9:00 PM – 12:00 AM (Late Flight)</option>
-                  <option value="Early check-in request">Early check-in (subject to availability)</option>
-                </select>
+              <!-- Selectable Arrival Window Pills -->
+              <div class="checkout-card">
+                <h2 class="checkout-section-h">Expected Arrival Window</h2>
+                <div class="arrival-pills" role="radiogroup" aria-label="Estimated arrival time" id="arrival-pills">
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="12:00 PM – 3:00 PM" checked /><span>12:00 – 3:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="3:00 PM – 6:00 PM" /><span>3:00 – 6:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="6:00 PM – 9:00 PM" /><span>6:00 – 9:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="9:00 PM – 12:00 AM" /><span>9 PM – 12 AM · Late Flight</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="Early check-in request" /><span>Early Check-in Request</span></label>
+                </div>
+                <input type="hidden" id="guest-arrival" name="arrival_time" value="12:00 PM – 3:00 PM" />
               </div>
 
-              <div class="field">
-                <label for="guest-requests">Special requests</label>
-                <textarea
-                  id="guest-requests"
-                  name="special_requests"
-                  rows="3"
-                  maxlength="500"
-                  placeholder="Flight number for pickup, quiet floor preference, extra pillow…"
-                ></textarea>
+              <!-- Special Requests + Quick Chips -->
+              <div class="checkout-card">
+                <h2 class="checkout-section-h">Special Requests <span class="opt-tag">Optional</span></h2>
+                <div class="request-chips" id="request-chips">
+                  <button type="button" class="req-chip" data-req="Quiet room preference">Quiet floor</button>
+                  <button type="button" class="req-chip" data-req="Late night arrival — please keep room ready">Late arrival</button>
+                  <button type="button" class="req-chip" data-req="Extra pillow &amp; blanket">Extra pillow</button>
+                  <button type="button" class="req-chip" data-req="Flight no. for airport pickup: ">Add flight no.</button>
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="guest-requests" class="visually-hidden">Special requests</label>
+                  <textarea
+                    id="guest-requests"
+                    name="special_requests"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Flight number for pickup, quiet floor preference, extra pillow…"
+                  ></textarea>
+                </div>
               </div>
             </div>
 
-            <aside class="fare-card" aria-label="Confirm booking">
-              <h2 class="fare-heading">Final Summary</h2>
+            <aside class="fare-card checkout-fare" aria-label="Confirm booking">
+              <div class="fare-card-top">
+                <h2 class="fare-heading">Final Summary</h2>
+                <span class="pay-badge">Pay at Hotel</span>
+              </div>
+              <div id="bk-savings-banner-2" class="savings-banner" hidden></div>
               <div id="bk-fare-breakdown-2" class="fare-lines"></div>
               <p class="form-alert" id="bk-submit-error" role="alert" hidden></p>
-              <button type="submit" class="btn-pill btn-pill-primary full-w" id="bk-confirm-btn">
-                Confirm Reservation
+              <button type="submit" class="btn-pill btn-pill-primary full-w checkout-cta" id="bk-confirm-btn">
+                <span class="btn-label">Confirm Reservation</span>
               </button>
               <button type="button" class="btn-text full-w" id="bk-back-btn">
-                ← Edit dates or room
+                ← Edit dates, room or add-ons
               </button>
             </aside>
           </div>
         </form>
 
-        <!-- Step 3: Confirmation Pass -->
+        <!-- Step 3: Boarding-Pass Confirmation -->
         <div class="booking-step" id="booking-step-3" hidden>
-          <div class="confirmation-pass" id="booking-confirmation-body"></div>
+          <div class="boarding-pass" id="booking-confirmation-body"></div>
         </div>
       </div>
     </dialog>
@@ -663,31 +782,44 @@
       </div>
     </dialog>
 
-    <!-- Fullscreen Gallery Lightbox -->
+    <!-- Cinema Fullscreen Gallery Lightbox -->
     <dialog class="lightbox-dialog" id="lightbox-dialog" closedby="any" aria-label="Photograph viewer">
-      <div class="lightbox-shell">
-        <button type="button" class="icon-btn lightbox-close" data-close-dialog="lightbox-dialog" aria-label="Close viewer" autofocus>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photograph">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-        <figure class="lightbox-figure">
-          <img id="lightbox-img" src="" alt="" />
-          <figcaption>
-            <strong id="lightbox-title"></strong>
-            <span id="lightbox-caption"></span>
-          </figcaption>
-        </figure>
-        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photograph">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </button>
+      <div class="lightbox-chrome">
+        <div class="lightbox-topbar">
+          <div class="lightbox-meta-top">
+            <span class="lightbox-counter" id="lightbox-counter">01 / 09</span>
+            <span class="lightbox-cat-pill" id="lightbox-category">Rooms</span>
+          </div>
+          <button type="button" class="icon-btn lightbox-close" data-close-dialog="lightbox-dialog" aria-label="Close viewer" autofocus>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="lightbox-stage" id="lightbox-stage">
+          <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photograph">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+
+          <figure class="lightbox-figure">
+            <img id="lightbox-img" src="" alt="" />
+            <figcaption>
+              <strong id="lightbox-title"></strong>
+              <span id="lightbox-caption"></span>
+            </figcaption>
+          </figure>
+
+          <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photograph">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="lightbox-strip" id="lightbox-strip" role="listbox" aria-label="Choose photograph"></div>
       </div>
     </dialog>
 
