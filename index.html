@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BN Palace · Patra Group — Kolkata Airport</title>
+    <meta
+      name="description"
+      content="Book directly with BN Palace, Patra Group in Kolkata. Quiet, refined rooms minutes from Netaji Subhash Chandra Bose International Airport and Belghoria Expressway."
+    />
+    <meta name="theme-color" content="#FAF8F4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/hero.webp"
+      type="image/webp"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23163029'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23E8D8B5'%3EBN%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Optional Live Announcement Strip (controlled from Admin Settings) -->
+    <div id="announcement-bar" class="announcement-bar" hidden></div>
+
+    <!-- Floating Frosted Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="BN Palace Patra Group home">
+          <span class="brand-monogram" aria-hidden="true">BN</span>
+          <span class="brand-text">
+            <span class="brand-name" id="header-hotel-name">BN Palace</span>
+            <span class="brand-group" id="header-hotel-group">Patra Group</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a href="#rooms">Suites</a>
+          <a href="#experience">Experience</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#location">Location</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="btn-text"
+            id="open-my-bookings-btn"
+            aria-haspopup="dialog"
+          >
+            My Stay
+            <span class="nav-count" id="saved-bookings-count" hidden>0</span>
+          </button>
+          <a href="#rooms" class="btn-pill btn-pill-primary btn-sm" id="header-book-btn">
+            Reserve
+          </a>
+          <button
+            type="button"
+            class="icon-btn menu-toggle"
+            id="open-drawer-btn"
+            aria-label="Open menu"
+            aria-controls="mobile-drawer"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <line x1="4" y1="8" x2="20" y2="8" />
+              <line x1="4" y1="16" x2="20" y2="16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Editorial Full-Bleed Hero Banner -->
+      <section class="hero" id="top" aria-label="Welcome to BN Palace">
+        <div class="hero-media">
+          <img
+            id="hero-img"
+            src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/hero.webp"
+            alt="BN Palace Patra Group exterior facade at golden hour in Kolkata"
+            width="1344"
+            height="756"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <div class="hero-scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="hero-content container">
+          <div class="hero-copy">
+            <p class="eyebrow eyebrow-light" id="hero-eyebrow">Kolkata Airport · Bediapara</p>
+            <h1 class="hero-title" id="hero-title">Stillness, warmth, and an effortless stay.</h1>
+            <p class="hero-subtitle" id="hero-subtitle">
+              Thoughtfully kept rooms near Netaji Subhash Chandra Bose International Airport. Book directly with BN Palace, Patra Group for transparent rates and personal care.
+            </p>
+          </div>
+
+          <!-- Floating Glass Booking Bar -->
+          <search class="booking-bar-wrap" aria-label="Check room availability">
+            <form class="booking-bar" id="availability-form" novalidate>
+              <div class="bb-field">
+                <label for="bar-checkin">Check-in</label>
+                <input type="date" id="bar-checkin" name="checkIn" required />
+              </div>
+              <div class="bb-divider" aria-hidden="true"></div>
+              <div class="bb-field">
+                <label for="bar-checkout">Check-out</label>
+                <input type="date" id="bar-checkout" name="checkOut" required />
+              </div>
+              <div class="bb-divider" aria-hidden="true"></div>
+              <div class="bb-field bb-field-guests">
+                <label for="bar-guests">Guests</label>
+                <select id="bar-guests" name="guests">
+                  <option value="1">1 Guest</option>
+                  <option value="2" selected>2 Guests</option>
+                  <option value="3">3 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="5">5 Guests</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-pill btn-pill-primary bb-submit">
+                <span>Check Availability</span>
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" />
+                </svg>
+              </button>
+            </form>
+            <p class="booking-bar-meta" id="booking-bar-summary">
+              Best direct rate · Pay at hotel on arrival · Instant confirmation
+            </p>
+          </search>
+        </div>
+      </section>
+
+      <!-- Quiet Architectural Fact Strip -->
+      <section class="facts-strip" aria-label="Property highlights">
+        <div class="container facts-grid">
+          <div class="fact-item">
+            <span class="fact-value"><span id="fact-rating">4.1</span> <span class="fact-star" aria-hidden="true">★</span></span>
+            <span class="fact-label"><span id="fact-rating-count">44</span>+ Verified Reviews</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-value">5 km</span>
+            <span class="fact-label">Kolkata Airport (CCU)</span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-value"><span id="fact-checkin">12:00 PM</span></span>
+            <span class="fact-label">Check-in · Out <span id="fact-checkout">11:00 AM</span></span>
+          </div>
+          <div class="fact-item">
+            <span class="fact-value">24 × 7</span>
+            <span class="fact-label">Front Desk & Security</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rooms & Suites Collection -->
+      <section class="section" id="rooms" aria-labelledby="rooms-heading">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="eyebrow">Accommodations</p>
+              <h2 class="section-title" id="rooms-heading">Rooms &amp; Suites</h2>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Filter room types" id="room-filter-tabs">
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button type="button" role="tab" aria-selected="true" data-category="all" class="segmented-btn is-active">All</button>
+              <button type="button" role="tab" aria-selected="false" data-category="couple" class="segmented-btn">Couple</button>
+              <button type="button" role="tab" aria-selected="false" data-category="business" class="segmented-btn">Business</button>
+              <button type="button" role="tab" aria-selected="false" data-category="family" class="segmented-btn">Family</button>
+            </div>
+          </div>
+
+          <div class="rooms-notice" id="rooms-availability-note" hidden></div>
+
+          <div class="rooms-grid" id="rooms-grid" aria-live="polite">
+            <!-- Populated live from /api/bootstrap -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Hospitality Split Section -->
+      <section class="section section-linen" id="experience" aria-labelledby="experience-heading">
+        <div class="container">
+          <div class="split-editorial reveal">
+            <div class="split-media">
+              <div class="media-frame media-frame-4-3">
+                <img
+                  src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/reception.webp"
+                  alt="Calm cream-and-walnut 24-hour reception desk at BN Palace"
+                  width="1152"
+                  height="864"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="split-body">
+              <p class="eyebrow">The Experience</p>
+              <h2 class="section-title" id="experience-heading">Thoughtful comfort, without the noise.</h2>
+              <p class="lead-copy">
+                Managed directly by the Patra Group, BN Palace combines warm Kolkata hospitality with spotless, quiet interiors right off Belghoria Expressway — ideal for airport departures, business visits, and family stays.
+              </p>
+
+              <dl class="amenity-list">
+                <div>
+                  <dt>Climate &amp; Quiet</dt>
+                  <dd>Silent air conditioning, cove lighting, and fresh cotton linens.</dd>
+                </div>
+                <div>
+                  <dt>Connected &amp; Ready</dt>
+                  <dd>Complimentary Wi-Fi, smart LED TV, and in-room tea &amp; kettle tray.</dd>
+                </div>
+                <div>
+                  <dt>Care Round the Clock</dt>
+                  <dd>24-hour reception, room service, daily housekeeping, and luggage hold.</dd>
+                </div>
+                <div>
+                  <dt>Parking &amp; Access</dt>
+                  <dd>Free on-site self-parking and optional airport pickup on request.</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="split-editorial split-reverse reveal">
+            <div class="split-media split-duo">
+              <div class="media-frame media-frame-4-3">
+                <img
+                  src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/breakfast.webp"
+                  alt="Fresh Darjeeling tea and morning breakfast tray in sunlit room"
+                  width="1152"
+                  height="864"
+                  loading="lazy"
+                />
+              </div>
+              <div class="media-frame media-frame-4-3">
+                <img
+                  src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/bathroom.webp"
+                  alt="Spotless modern en-suite bathroom with glass shower enclosure"
+                  width="1152"
+                  height="864"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <div class="split-body">
+              <p class="eyebrow">House Standards</p>
+              <h2 class="section-title">Clear policies for an easy stay.</h2>
+              <ul class="clean-rules">
+                <li><span>Check-in &amp; Check-out</span><strong>12:00 PM / 11:00 AM</strong></li>
+                <li><span>Guests Welcome</span><strong>Families &amp; Couples</strong></li>
+                <li><span>Morning Breakfast</span><strong>Optional (+₹<span id="policy-breakfast-fee">199</span>/guest)</strong></li>
+                <li><span>Airport Pickup</span><strong>Optional (+₹<span id="policy-pickup-fee">499</span> one-way)</strong></li>
+                <li><span>Identification</span><strong>Valid Govt. Photo ID</strong></li>
+                <li><span>Pets</span><strong>Not permitted</strong></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated Gallery -->
+      <section class="section" id="gallery" aria-labelledby="gallery-heading">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="eyebrow">Visual Tour</p>
+              <h2 class="section-title" id="gallery-heading">Inside BN Palace</h2>
+            </div>
+            <p class="section-note">Tap any photograph to view full screen.</p>
+          </div>
+          <div class="gallery-grid" id="gallery-grid">
+            <!-- Populated live from /api/bootstrap -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Guest Impressions -->
+      <section class="section section-linen" id="reviews" aria-labelledby="reviews-heading">
+        <div class="container">
+          <div class="section-header reveal">
+            <div>
+              <p class="eyebrow">Guest Notes</p>
+              <h2 class="section-title" id="reviews-heading">Words from recent stays</h2>
+            </div>
+            <div class="rating-summary">
+              <span class="rating-big" id="reviews-avg">4.1</span>
+              <span class="rating-meta">out of 5 · <span id="reviews-count">44</span>+ reviews</span>
+            </div>
+          </div>
+          <div class="reviews-grid" id="reviews-grid">
+            <!-- Populated live from /api/bootstrap -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Location & Connectivity -->
+      <section class="section" id="location" aria-labelledby="location-heading">
+        <div class="container">
+          <div class="location-grid reveal">
+            <div class="location-info">
+              <p class="eyebrow">Location &amp; Arrival</p>
+              <h2 class="section-title" id="location-heading">Effortlessly close to Kolkata Airport.</h2>
+              <address class="hotel-address">
+                <span id="loc-line1">Plot No. 701, Sukanta Pally West, Near Matkal School</span><br />
+                <span id="loc-line2">Belghoria Expressway, Bediapara–Rabindra Nagar</span><br />
+                <span id="loc-city">Kolkata, West Bengal 700065</span>
+              </address>
+
+              <div class="contact-row">
+                <a class="btn-pill btn-pill-primary" id="loc-call-btn" href="tel:+919330467877">Call +91 93304 67877</a>
+                <a class="btn-pill btn-pill-outline" id="loc-whatsapp-btn" href="https://wa.me/919330467877" target="_blank" rel="noopener noreferrer">WhatsApp Desk</a>
+                <a class="btn-text" id="loc-directions-btn" href="https://www.google.com/maps/search/?api=1&query=BN+PALACE+PATRA+GROUP+Sukanta+Pally+West+Kolkata+700065" target="_blank" rel="noopener noreferrer">Directions →</a>
+              </div>
+
+              <ul class="distances-list">
+                <li><span>NSCBI International Airport (CCU)</span><strong>5 km · 15 min</strong></li>
+                <li><span>Dum Dum Cantonment Station</span><strong>2.5 km · 10 min</strong></li>
+                <li><span>Diamond Plaza Mall</span><strong>4.1 km · 12 min</strong></li>
+                <li><span>Dakshineswar Kali Temple</span><strong>5.0 km · 15 min</strong></li>
+                <li><span>New Town Eco Park</span><strong>14 min drive</strong></li>
+                <li><span>Howrah Railway Station</span><strong>11 km · 30 min</strong></li>
+              </ul>
+            </div>
+
+            <div class="location-map">
+              <iframe
+                id="map-iframe"
+                title="Map showing BN Palace Patra Group near Belghoria Expressway, Kolkata"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=88.395%2C22.642%2C88.425%2C22.662&layer=mapnik&marker=22.6525%2C88.4095"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Calm Minimal Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name" id="footer-hotel-name">BN Palace</span>
+          <span class="brand-group" id="footer-hotel-group">Patra Group · Kolkata</span>
+          <p class="footer-note">Direct reservations with transparent pricing and personal front-desk care.</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#rooms">Rooms &amp; Suites</a>
+          <a href="#experience">Experience</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#location">Location</a>
+          <a href="/admin">Admin Portal</a>
+        </nav>
+
+        <div class="footer-contact">
+          <a id="footer-phone" href="tel:+919330467877">+91 93304 67877</a>
+          <a id="footer-email" href="mailto:reservations@bnpalacekolkata.com">reservations@bnpalacekolkata.com</a>
+          <span class="footer-copy">© <span id="footer-year">2027</span> BN Palace, Patra Group</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Mobile Sticky Quick-Book Dock -->
+    <div class="mobile-dock" id="mobile-dock" aria-label="Quick reservation">
+      <div class="mobile-dock-price">
+        <span class="dock-label">Direct from</span>
+        <strong id="dock-min-price">₹1,299</strong><span>/ night</span>
+      </div>
+      <a href="#rooms" class="btn-pill btn-pill-primary btn-sm">Reserve</a>
+    </div>
+
+    <!-- Mobile Navigation Drawer (native modal dialog) -->
+    <dialog class="drawer-dialog" id="mobile-drawer" closedby="any" aria-label="Site navigation">
+      <div class="drawer-panel">
+        <div class="drawer-head">
+          <span class="brand-name">BN Palace</span>
+          <button type="button" class="icon-btn" data-close-dialog="mobile-drawer" aria-label="Close menu" autofocus>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <nav class="drawer-nav" aria-label="Mobile navigation">
+          <a href="#rooms" data-close-dialog="mobile-drawer">Rooms &amp; Suites</a>
+          <a href="#experience" data-close-dialog="mobile-drawer">The Experience</a>
+          <a href="#gallery" data-close-dialog="mobile-drawer">Gallery</a>
+          <a href="#reviews" data-close-dialog="mobile-drawer">Guest Notes</a>
+          <a href="#location" data-close-dialog="mobile-drawer">Location</a>
+          <button type="button" class="drawer-link-btn" id="drawer-my-bookings-btn">My Stay / Lookup</button>
+          <a href="/admin">Admin Portal</a>
+        </nav>
+        <div class="drawer-foot">
+          <a class="btn-pill btn-pill-primary full-w" href="#rooms" data-close-dialog="mobile-drawer">Reserve a Room</a>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Room Detail Quick-View Modal -->
+    <dialog class="modal-dialog modal-lg" id="room-detail-dialog" closedby="any" aria-labelledby="room-detail-title">
+      <div class="modal-shell">
+        <button type="button" class="icon-btn modal-close" data-close-dialog="room-detail-dialog" aria-label="Close room details">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <div id="room-detail-content"></div>
+      </div>
+    </dialog>
+
+    <!-- Multi-Step Reservation Modal -->
+    <dialog class="modal-dialog modal-lg" id="booking-dialog" closedby="any" aria-labelledby="booking-dialog-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow" id="booking-step-label">Step 1 of 2 · Review Stay</p>
+            <h1 class="modal-title" id="booking-dialog-title">Reserve your stay</h1>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="booking-dialog" aria-label="Close booking">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="step-progress" aria-hidden="true">
+          <div class="step-progress-bar" id="booking-progress-bar"></div>
+        </div>
+
+        <!-- Step 1: Dates, Room, Add-ons & Fare Breakdown -->
+        <div class="booking-step" id="booking-step-1">
+          <div class="booking-layout">
+            <div class="booking-form-col">
+              <div class="mini-room-card" id="bk-room-preview"></div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="bk-checkin">Check-in</label>
+                  <input type="date" id="bk-checkin" required />
+                </div>
+                <div class="field">
+                  <label for="bk-checkout">Check-out</label>
+                  <input type="date" id="bk-checkout" required />
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="bk-rooms">Rooms</label>
+                  <select id="bk-rooms">
+                    <option value="1">1 Room</option>
+                    <option value="2">2 Rooms</option>
+                    <option value="3">3 Rooms</option>
+                    <option value="4">4 Rooms</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bk-adults">Adults</label>
+                  <select id="bk-adults">
+                    <option value="1">1 Adult</option>
+                    <option value="2" selected>2 Adults</option>
+                    <option value="3">3 Adults</option>
+                    <option value="4">4 Adults</option>
+                    <option value="5">5 Adults</option>
+                    <option value="6">6 Adults</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="bk-children">Children</label>
+                  <select id="bk-children">
+                    <option value="0" selected>0</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="addon-group">
+                <label class="switch-row" for="bk-breakfast">
+                  <div>
+                    <strong>Morning Breakfast</strong>
+                    <span>Fresh tea &amp; breakfast · ₹<span id="bk-breakfast-rate">199</span> / adult / night</span>
+                  </div>
+                  <input type="checkbox" id="bk-breakfast" class="ios-switch" />
+                </label>
+
+                <label class="switch-row" for="bk-pickup">
+                  <div>
+                    <strong>Airport Pickup (CCU)</strong>
+                    <span>One-way private cab from Kolkata Airport · ₹<span id="bk-pickup-rate">499</span></span>
+                  </div>
+                  <input type="checkbox" id="bk-pickup" class="ios-switch" />
+                </label>
+              </div>
+            </div>
+
+            <aside class="fare-card" aria-label="Price summary">
+              <h2 class="fare-heading">Fare Summary</h2>
+              <div id="bk-fare-breakdown" class="fare-lines"></div>
+              <p class="fare-note">Pay at the hotel on check-in. Free cancellation before arrival day.</p>
+              <button type="button" class="btn-pill btn-pill-primary full-w" id="bk-next-btn">
+                Continue to Guest Details
+              </button>
+              <p class="form-alert" id="bk-step1-error" role="alert" hidden></p>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Step 2: Guest Details -->
+        <form class="booking-step" id="booking-step-2" hidden novalidate>
+          <div class="booking-layout">
+            <div class="booking-form-col">
+              <div class="field">
+                <label for="guest-name">Full name <span aria-hidden="true">*</span></label>
+                <input
+                  type="text"
+                  id="guest-name"
+                  name="guest_name"
+                  required
+                  minlength="2"
+                  maxlength="120"
+                  autocomplete="name"
+                  enterkeyhint="next"
+                  data-error="guest-name-error"
+                  placeholder="As shown on your government ID"
+                />
+                <span class="error-msg" id="guest-name-error">
+                  <span role="img" aria-label="Error">!</span> Please enter your full name.
+                </span>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="guest-phone">Mobile number <span aria-hidden="true">*</span></label>
+                  <span class="hint" id="guest-phone-hint">10-digit WhatsApp or phone number</span>
+                  <input
+                    type="tel"
+                    id="guest-phone"
+                    name="guest_phone"
+                    required
+                    inputmode="tel"
+                    autocomplete="tel"
+                    pattern="[0-9+\-\s()]{10,18}"
+                    enterkeyhint="next"
+                    aria-describedby="guest-phone-hint"
+                    data-error="guest-phone-error"
+                    placeholder="+91 98765 43210"
+                  />
+                  <span class="error-msg" id="guest-phone-error">
+                    <span role="img" aria-label="Error">!</span> Enter a valid 10-digit phone number.
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="guest-email">Email address</label>
+                  <span class="hint" id="guest-email-hint">Optional — for confirmation copy</span>
+                  <input
+                    type="email"
+                    id="guest-email"
+                    name="guest_email"
+                    autocomplete="email"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="next"
+                    aria-describedby="guest-email-hint"
+                    data-error="guest-email-error"
+                    placeholder="you@example.com"
+                  />
+                  <span class="error-msg" id="guest-email-error">
+                    <span role="img" aria-label="Error">!</span> Enter an email like you@example.com.
+                  </span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="guest-arrival">Estimated arrival time</label>
+                <select id="guest-arrival" name="arrival_time">
+                  <option value="12:00 PM – 3:00 PM">12:00 PM – 3:00 PM</option>
+                  <option value="3:00 PM – 6:00 PM">3:00 PM – 6:00 PM</option>
+                  <option value="6:00 PM – 9:00 PM">6:00 PM – 9:00 PM</option>
+                  <option value="9:00 PM – 12:00 AM">9:00 PM – 12:00 AM (Late Flight)</option>
+                  <option value="Early check-in request">Early check-in (subject to availability)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="guest-requests">Special requests</label>
+                <textarea
+                  id="guest-requests"
+                  name="special_requests"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Flight number for pickup, quiet floor preference, extra pillow…"
+                ></textarea>
+              </div>
+            </div>
+
+            <aside class="fare-card" aria-label="Confirm booking">
+              <h2 class="fare-heading">Final Summary</h2>
+              <div id="bk-fare-breakdown-2" class="fare-lines"></div>
+              <p class="form-alert" id="bk-submit-error" role="alert" hidden></p>
+              <button type="submit" class="btn-pill btn-pill-primary full-w" id="bk-confirm-btn">
+                Confirm Reservation
+              </button>
+              <button type="button" class="btn-text full-w" id="bk-back-btn">
+                ← Edit dates or room
+              </button>
+            </aside>
+          </div>
+        </form>
+
+        <!-- Step 3: Confirmation Pass -->
+        <div class="booking-step" id="booking-step-3" hidden>
+          <div class="confirmation-pass" id="booking-confirmation-body"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- My Bookings Lookup & History Modal -->
+    <dialog class="modal-dialog modal-md" id="my-bookings-dialog" closedby="any" aria-labelledby="my-bookings-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Guest Portal</p>
+            <h1 class="modal-title" id="my-bookings-title">My Reservations</h1>
+          </div>
+          <button type="button" class="icon-btn" data-close-dialog="my-bookings-dialog" aria-label="Close reservations">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <form class="lookup-form" id="lookup-form" novalidate>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="lookup-code">Booking Reference</label>
+              <input type="text" id="lookup-code" placeholder="BNP-2701-1234" required autocorrect="off" autocapitalize="characters" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label for="lookup-phone">Phone (last 4+ digits)</label>
+              <input type="tel" id="lookup-phone" placeholder="67877" required inputmode="tel" />
+            </div>
+          </div>
+          <button type="submit" class="btn-pill btn-pill-primary btn-sm">Find Booking</button>
+          <p class="form-alert" id="lookup-error" role="alert" hidden></p>
+        </form>
+
+        <div id="lookup-result"></div>
+        <div id="saved-bookings-list" class="saved-list"></div>
+      </div>
+    </dialog>
+
+    <!-- Fullscreen Gallery Lightbox -->
+    <dialog class="lightbox-dialog" id="lightbox-dialog" closedby="any" aria-label="Photograph viewer">
+      <div class="lightbox-shell">
+        <button type="button" class="icon-btn lightbox-close" data-close-dialog="lightbox-dialog" aria-label="Close viewer" autofocus>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photograph">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="" />
+          <figcaption>
+            <strong id="lightbox-title"></strong>
+            <span id="lightbox-caption"></span>
+          </figcaption>
+        </figure>
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photograph">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

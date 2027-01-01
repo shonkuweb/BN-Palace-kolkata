@@ -1,0 +1,27 @@
+services:
+  bnpalace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bn-palace-kolkata
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-8085}:8080"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DB_PATH: /data/bnpalace.db
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - bnpalace_data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  bnpalace_data:
+    driver: local

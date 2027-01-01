@@ -1,0 +1,32 @@
+{
+  "name": "bn-palace-kolkata",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BN Palace, Patra Group — Five-star inspired hotel booking website, SQLite backend, Cloudflare R2 media pipeline, and live Admin Panel.",
+  "scripts": {
+    "dev:web": "vite",
+    "dev:api": "node --watch server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "r2:sync": "node scripts/upload-r2.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.758.0",
+    "compression": "^1.7.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Portal — BN Palace · Patra Group</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#FAF8F4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23163029'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23E8D8B5'%3EBN%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body>
+    <!-- Sign-In View -->
+    <section class="auth-screen" id="auth-screen">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span class="monogram">BN</span>
+          <div>
+            <h1>BN Palace</h1>
+            <p>Patra Group · Admin Console</p>
+          </div>
+        </div>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" autocomplete="username" required placeholder="admin@bnpalacekolkata.com" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter password" />
+              <button type="button" class="pw-toggle" id="toggle-pw-btn" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+          </div>
+          <p class="alert-err" id="login-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary full-w" id="login-btn">Sign In</button>
+        </form>
+        <a href="/" class="auth-back">← Back to booking website</a>
+      </div>
+    </section>
+
+    <!-- Authenticated Console Shell -->
+    <div class="admin-shell" id="admin-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="monogram">BN</span>
+          <div>
+            <strong>BN Palace</strong>
+            <span>Patra Group</span>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Admin sections">
+          <button type="button" class="side-link is-active" data-tab="overview">Overview</button>
+          <button type="button" class="side-link" data-tab="bookings">
+            Bookings
+            <span class="side-badge" id="nav-pending-badge" hidden>0</span>
+          </button>
+          <button type="button" class="side-link" data-tab="rooms">Rooms &amp; Rates</button>
+          <button type="button" class="side-link" data-tab="media">Media &amp; R2</button>
+          <button type="button" class="side-link" data-tab="reviews">Reviews</button>
+          <button type="button" class="side-link" data-tab="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="storage-chip" id="storage-chip">Checking storage…</div>
+          <a href="/" target="_blank" rel="noopener" class="side-util">View Live Site ↗</a>
+          <button type="button" class="side-util" id="logout-btn">Sign Out</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="topbar-eyebrow" id="topbar-eyebrow">Management Console</p>
+            <h1 class="topbar-title" id="topbar-title">Overview</h1>
+          </div>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+
+        <!-- Tab: Overview -->
+        <section class="tab-panel" id="tab-overview">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="panel-grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2>Recent Reservations</h2>
+                <button type="button" class="btn-link" data-jump-tab="bookings">View all →</button>
+              </div>
+              <div class="table-wrap" id="recent-bookings-table"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Tonight’s Inventory</h2>
+                <button type="button" class="btn-link" data-jump-tab="rooms">Manage →</button>
+              </div>
+              <div id="inventory-bars" class="inventory-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Bookings -->
+        <section class="tab-panel" id="tab-bookings" hidden>
+          <div class="toolbar">
+            <div class="status-tabs" id="booking-status-tabs">
+              <button type="button" class="chip-btn is-active" data-status="all">All</button>
+              <button type="button" class="chip-btn" data-status="pending">Pending</button>
+              <button type="button" class="chip-btn" data-status="confirmed">Confirmed</button>
+              <button type="button" class="chip-btn" data-status="checked_in">Checked In</button>
+              <button type="button" class="chip-btn" data-status="completed">Completed</button>
+              <button type="button" class="chip-btn" data-status="cancelled">Cancelled</button>
+            </div>
+            <input type="search" class="search-input" id="booking-search" placeholder="Search code, guest, phone…" />
+          </div>
+          <div class="card">
+            <div class="table-wrap" id="all-bookings-table"></div>
+          </div>
+        </section>
+
+        <!-- Tab: Rooms -->
+        <section class="tab-panel" id="tab-rooms" hidden>
+          <div class="rooms-admin-grid" id="rooms-admin-grid"></div>
+        </section>
+
+        <!-- Tab: Media & R2 -->
+        <section class="tab-panel" id="tab-media" hidden>
+          <div class="card upload-card">
+            <div class="card-head">
+              <div>
+                <h2>Upload to Gallery &amp; Cloudflare R2</h2>
+                <p class="muted">Images are served globally from R2 with immutable caching.</p>
+              </div>
+              <span class="storage-pill" id="media-storage-pill">R2</span>
+            </div>
+            <form id="media-upload-form" class="upload-form">
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="media-title">Title</label>
+                  <input type="text" id="media-title" placeholder="Deluxe King Morning View" required />
+                </div>
+                <div class="field">
+                  <label for="media-category">Category</label>
+                  <select id="media-category">
+                    <option value="rooms">Rooms</option>
+                    <option value="spaces">Spaces</option>
+                    <option value="exterior">Exterior</option>
+                    <option value="dining">Dining</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="media-file">Photograph (JPG / PNG / WebP)</label>
+                  <input type="file" id="media-file" accept="image/jpeg,image/png,image/webp,image/avif" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="media-caption">Caption</label>
+                <input type="text" id="media-caption" placeholder="Short description shown in gallery viewer" />
+              </div>
+              <button type="submit" class="btn btn-primary" id="media-upload-btn">Upload &amp; Publish</button>
+            </form>
+          </div>
+
+          <div class="media-grid" id="media-grid"></div>
+        </section>
+
+        <!-- Tab: Reviews -->
+        <section class="tab-panel" id="tab-reviews" hidden>
+          <div class="card">
+            <h2>Add Guest Review</h2>
+            <form id="review-form" class="upload-form" style="margin-top: 14px;">
+              <div class="form-row-3">
+                <div class="field">
+                  <label for="rv-name">Guest Name</label>
+                  <input type="text" id="rv-name" required placeholder="Ananya Sen" />
+                </div>
+                <div class="field">
+                  <label for="rv-origin">City / Origin</label>
+                  <input type="text" id="rv-origin" placeholder="Mumbai" />
+                </div>
+                <div class="field">
+                  <label for="rv-rating">Rating (1–5)</label>
+                  <select id="rv-rating">
+                    <option value="5">5.0 ★</option>
+                    <option value="4.5">4.5 ★</option>
+                    <option value="4">4.0 ★</option>
+                    <option value="3.5">3.5 ★</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="rv-comment">Review Comment</label>
+                <textarea id="rv-comment" rows="2" required placeholder="Quiet room, warm staff, minutes from Kolkata Airport."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Publish Review</button>
+            </form>
+          </div>
+          <div id="reviews-admin-list" class="reviews-admin-list"></div>
+        </section>
+
+        <!-- Tab: Settings -->
+        <section class="tab-panel" id="tab-settings" hidden>
+          <form class="card settings-form" id="settings-form">
+            <h2>Hotel &amp; Website Settings</h2>
+            <p class="muted">Changes save to the database and reflect live on the public booking site.</p>
+
+            <div class="form-row-2">
+              <div class="field"><label for="st-hotel-name">Hotel Name</label><input id="st-hotel-name" name="hotel_name" required /></div>
+              <div class="field"><label for="st-hotel-group">Group Name</label><input id="st-hotel-group" name="hotel_group" required /></div>
+              <div class="field"><label for="st-hero-eyebrow">Hero Eyebrow</label><input id="st-hero-eyebrow" name="hero_eyebrow" /></div>
+              <div class="field"><label for="st-hero-title">Hero Headline</label><input id="st-hero-title" name="hero_title" /></div>
+            </div>
+            <div class="field"><label for="st-hero-subtitle">Hero Subtitle</label><textarea id="st-hero-subtitle" name="hero_subtitle" rows="2"></textarea></div>
+            <div class="field"><label for="st-hero-img">Hero Image URL (R2 CDN)</label><input id="st-hero-img" name="hero_image_url" /></div>
+            <div class="field"><label for="st-announcement">Announcement Banner (optional)</label><input id="st-announcement" name="announcement" placeholder="e.g., Direct booking perk: Free late checkout on weekdays" /></div>
+
+            <div class="form-row-3">
+              <div class="field"><label for="st-phone">Phone</label><input id="st-phone" name="phone" /></div>
+              <div class="field"><label for="st-whatsapp">WhatsApp Digits</label><input id="st-whatsapp" name="whatsapp" placeholder="919330467877" /></div>
+              <div class="field"><label for="st-email">Email</label><input id="st-email" name="email" type="email" /></div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field"><label for="st-addr1">Address Line 1</label><input id="st-addr1" name="address_line1" /></div>
+              <div class="field"><label for="st-addr2">Address Line 2</label><input id="st-addr2" name="address_line2" /></div>
+              <div class="field"><label for="st-city">City &amp; PIN</label><input id="st-city" name="city_postal" /></div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field"><label for="st-checkin">Check-in Time</label><input id="st-checkin" name="check_in_time" /></div>
+              <div class="field"><label for="st-checkout">Check-out Time</label><input id="st-checkout" name="check_out_time" /></div>
+              <div class="field"><label for="st-gst">GST %</label><input id="st-gst" name="gst_percent" type="number" min="0" max="28" /></div>
+              <div class="field"><label for="st-breakfast">Breakfast Fee (₹)</label><input id="st-breakfast" name="breakfast_fee" type="number" min="0" /></div>
+              <div class="field"><label for="st-pickup">Airport Pickup Fee (₹)</label><input id="st-pickup" name="airport_pickup_fee" type="number" min="0" /></div>
+              <div class="field"><label for="st-rating">Rating Score</label><input id="st-rating" name="rating_score" /></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+
+          <form class="card settings-form" id="password-form" style="margin-top: 22px;">
+            <h2>Change Admin Password</h2>
+            <div class="form-row-2">
+              <div class="field"><label for="pw-current">Current Password</label><input type="password" id="pw-current" required /></div>
+              <div class="field"><label for="pw-new">New Password (8+ chars)</label><input type="password" id="pw-new" minlength="8" required /></div>
+            </div>
+            <button type="submit" class="btn btn-outline">Update Password</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <dialog class="admin-dialog" id="booking-edit-dialog" closedby="any" aria-labelledby="bed-title">
+      <div class="dialog-inner">
+        <div class="card-head">
+          <h1 id="bed-title" class="dialog-title">Manage Reservation</h1>
+          <button type="button" class="btn-icon" data-close-dialog="booking-edit-dialog" aria-label="Close">✕</button>
+        </div>
+        <div id="booking-edit-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Room Edit/Create Modal -->
+    <dialog class="admin-dialog" id="room-edit-dialog" closedby="any" aria-labelledby="red-title">
+      <div class="dialog-inner">
+        <div class="card-head">
+          <h1 id="red-title" class="dialog-title">Edit Room</h1>
+          <button type="button" class="btn-icon" data-close-dialog="room-edit-dialog" aria-label="Close">✕</button>
+        </div>
+        <form id="room-edit-form">
+          <input type="hidden" id="rm-id" />
+          <div class="form-row-2">
+            <div class="field"><label for="rm-name">Room Name</label><input id="rm-name" required /></div>
+            <div class="field">
+              <label for="rm-category">Category</label>
+              <select id="rm-category">
+                <option value="couple">Couple</option>
+                <option value="business">Business</option>
+                <option value="family">Family</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="rm-tagline">Tagline</label><input id="rm-tagline" /></div>
+          <div class="field"><label for="rm-desc">Description</label><textarea id="rm-desc" rows="3"></textarea></div>
+          <div class="form-row-3">
+            <div class="field"><label for="rm-price">Nightly Rate (₹)</label><input id="rm-price" type="number" min="100" required /></div>
+            <div class="field"><label for="rm-rack">Rack / Strike Price (₹)</label><input id="rm-rack" type="number" min="100" /></div>
+            <div class="field"><label for="rm-units">Total Rooms</label><input id="rm-units" type="number" min="1" required /></div>
+            <div class="field"><label for="rm-sqft">Area (sq ft)</label><input id="rm-sqft" type="number" min="80" /></div>
+            <div class="field"><label for="rm-adults">Max Adults</label><input id="rm-adults" type="number" min="1" /></div>
+            <div class="field"><label for="rm-children">Max Children</label><input id="rm-children" type="number" min="0" /></div>
+          </div>
+          <div class="form-row-2">
+            <div class="field"><label for="rm-bed">Bed Type</label><input id="rm-bed" /></div>
+            <div class="field"><label for="rm-badge">Badge (optional)</label><input id="rm-badge" placeholder="Most Booked" /></div>
+          </div>
+          <div class="field"><label for="rm-amenities">Amenities (comma-separated)</label><input id="rm-amenities" /></div>
+          <div class="field">
+            <label for="rm-image-url">Primary Image URL</label>
+            <input id="rm-image-url" required />
+            <label class="upload-inline-label">
+              <span>Or upload new photo to Cloudflare R2</span>
+              <input type="file" id="rm-image-file" accept="image/jpeg,image/png,image/webp,image/avif" />
+            </label>
+          </div>
+          <label class="check-row"><input type="checkbox" id="rm-active" checked /> Visible on public booking website</label>
+          <div class="dialog-actions">
+            <button type="submit" class="btn btn-primary" id="rm-save-btn">Save Room</button>
+            <button type="button" class="btn btn-outline" data-close-dialog="room-edit-dialog">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <div id="admin-toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="/src/admin.js"></script>
+  </body>
+</html>
