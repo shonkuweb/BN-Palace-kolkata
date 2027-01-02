@@ -174,11 +174,14 @@ function applySettings(s) {
     footerPhone.textContent = s.phone;
   }
   const waBtn = document.getElementById('loc-whatsapp-btn');
-  if (waBtn) {
-    waBtn.href = `https://wa.me/${waDigits}?text=${encodeURIComponent('Hello BN Palace, I would like to enquire about room availability.')}`;
-  }
+  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent('Hello BN Palace, I would like to enquire about room availability.')}`;
+  if (waBtn) waBtn.href = waHref;
+  const footerWaBtn = document.getElementById('footer-wa-btn');
+  if (footerWaBtn) footerWaBtn.href = waHref;
   const dirBtn = document.getElementById('loc-directions-btn');
   if (dirBtn && s.map_external_url) dirBtn.href = s.map_external_url;
+  const footerMapLink = document.getElementById('footer-map-link');
+  if (footerMapLink && s.map_external_url) footerMapLink.href = s.map_external_url;
   const mapFrame = document.getElementById('map-iframe');
   if (mapFrame && s.map_embed_url && mapFrame.src !== s.map_embed_url) {
     mapFrame.src = s.map_embed_url;
@@ -521,6 +524,7 @@ function initMyBookings() {
   };
 
   document.getElementById('open-my-bookings-btn')?.addEventListener('click', openModal);
+  document.getElementById('footer-my-bookings-btn')?.addEventListener('click', openModal);
   document.getElementById('drawer-my-bookings-btn')?.addEventListener('click', () => {
     document.getElementById('mobile-drawer')?.close();
     openModal();

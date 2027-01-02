@@ -198,6 +198,17 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 }
 
 /* Booking Card Feed (used on mobile, clean scannable actions) */
+.bookings-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 2px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .bookings-cards {
   flex-direction: column;
   gap: 12px;
@@ -206,38 +217,72 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .bk-card {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
+  border-radius: 16px;
   padding: 15px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 2px 8px rgba(28, 23, 19, 0.03);
+  gap: 11px;
+  box-shadow: 0 2px 10px rgba(28, 23, 19, 0.035);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .bk-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bk-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pay-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+}
+
+.pay-chip.is-paid {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: rgba(27, 107, 69, 0.2);
 }
 
 .bk-card-ref {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .bk-card-guest {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
 }
 
 .bk-card-guest strong {
   font-size: 16px;
   font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .bk-card-phone {
@@ -245,6 +290,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   color: var(--forest);
   text-decoration: none;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .bk-card-meta {
@@ -252,30 +298,77 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 9px 11px;
-  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  border-radius: 12px;
   background: var(--bg);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.bk-card-meta > div {
+  min-width: 0;
+}
+
+.bk-card-room {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .bk-card-meta strong {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--ink);
+  flex-shrink: 0;
 }
 
 .bk-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding-top: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.bk-card-actions .bk-act-primary {
+  grid-column: 1 / -1;
 }
 
 .bk-card-actions .btn {
-  flex: 1 1 auto;
-  min-height: 40px;
+  width: 100%;
+  min-height: 42px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 18px;
+  background: var(--surface);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-state strong {
+  font-family: var(--font-display);
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 280px;
+}
+
+.empty-state .btn {
+  margin-top: 6px;
 }
 
 /* Inline Quick Controls on Room Cards */
@@ -784,4 +877,53 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .room-quick-bar {
     grid-template-columns: 1fr;
   }
+  .detail-dl {
+    grid-template-columns: 1fr;
+  }
 }
+
+/* ---------- Root CSS Grid Overflow Guards (Fixes Mobile Bookings Blowout) ---------- */
+html,
+body,
+.admin-shell {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.workspace,
+.tab-panel,
+.panel-grid-2 > *,
+.card,
+.toolbar,
+.status-tabs,
+.table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.detail-dl > div {
+  min-width: 0;
+}
+
+.detail-dl dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .status-tabs {
+    margin-inline: -14px;
+    padding: 2px 14px 6px;
+    max-width: calc(100% + 28px);
+    scroll-padding-inline: 14px;
+  }
+
+  .bk-card-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .detail-dl {
+    padding: 12px;
+    gap: 10px;
+  }
+}
+

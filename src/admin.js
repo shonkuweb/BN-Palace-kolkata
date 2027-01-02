@@ -14,6 +14,7 @@ const state = {
   gallery: [],
   reviews: [],
   settings: {},
+  bookingsMap: new Map(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -204,13 +205,26 @@ function getQuickAction(b) {
 
 function getWhatsappLink(b) {
   const digits = String(b.guest_phone || '').replace(/\D+/g, '');
+  if (!digits) return '#';
   const phone = digits.length === 10 ? `91${digits}` : digits;
-  const msg = `Hello ${b.guest_name}, your reservation ${b.code} at BN Palace (${b.room_name}, ${b.check_in} to ${b.check_out}) is ${b.status.replace('_', ' ').toUpperCase()}.`;
+  const statusLabel = String(b.status || 'pending').replace(/_/g, ' ').toUpperCase();
+  const msg = `Hello ${b.guest_name || 'Guest'}, your reservation ${b.code || ''} at BN Palace (${b.room_name || 'Room'}, ${b.check_in || ''} to ${b.check_out || ''}) is ${statusLabel}.`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
 
-function renderBookingsView(rows) {
-  if (!rows.length) return '<p class="muted">No reservations found.</p>';
+function renderBookingsView(rows, opts = {}) {
+  if (!rows || !rows.length) {
+    const filtered = opts.isFiltered;
+    return `
+      <div class="empty-state">
+        <strong>${filtered ? 'No matching reservations' : 'No reservations yet'}</strong>
+        <p>${filtered ? 'Try another status filter or clear your search term.' : 'New bookings from the website will appear here instantly.'}</p>
+        ${filtered ? '<button type="button" class="btn btn-outline btn-sm" data-reset-bk-filters="1">Show All Bookings</button>' : ''}
+      </div>
+    `;
+  }
+
+  rows.forEach((b) => state.bookingsMap.set(Number(b.id), b));
 
   const tableHtml = `
     <table>
@@ -229,18 +243,19 @@ function renderBookingsView(rows) {
         ${rows
           .map((b) => {
             const qa = getQuickAction(b);
+            const statusText = String(b.status || 'pending').replace(/_/g, ' ');
             return `
               <tr>
                 <td><strong>${escapeHtml(b.code)}</strong></td>
                 <td>${escapeHtml(b.guest_name)}<br><span class="muted">${escapeHtml(b.guest_phone)}</span></td>
-                <td>${escapeHtml(b.room_name)} ×${b.rooms_count}</td>
+                <td>${escapeHtml(b.room_name || 'Room')} ×${Number(b.rooms_count) || 1}</td>
                 <td>${fmtDate(b.check_in)} → ${fmtDate(b.check_out)}</td>
                 <td><strong>${inr(b.total_amount)}</strong></td>
-                <td><span class="status-pill is-${escapeHtml(b.status)}">${escapeHtml(b.status.replace('_', ' '))}</span></td>
+                <td><span class="status-pill is-${escapeHtml(b.status || 'pending')}">${escapeHtml(statusText)}</span></td>
                 <td>
                   <div class="tbl-actions">
                     ${qa ? `<button type="button" class="btn btn-sm btn-checkin" data-quick-status="${qa.status}" data-bk-id="${b.id}" data-bk-code="${escapeHtml(b.code)}">${qa.label}</button>` : ''}
-                    <button type="button" class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(JSON.stringify(b))}">Manage</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-booking-id="${b.id}">Manage</button>
                   </div>
                 </td>
               </tr>
@@ -257,27 +272,33 @@ function renderBookingsView(rows) {
         .map((b) => {
           const qa = getQuickAction(b);
           const tel = String(b.guest_phone || '').replace(/[^+\d]/g, '');
+          const statusText = String(b.status || 'pending').replace(/_/g, ' ');
+          const payText = String(b.payment_status || 'pay_at_hotel').replace(/_/g, ' ');
+          const isPaid = b.payment_status === 'paid';
           return `
             <article class="bk-card">
               <div class="bk-card-top">
                 <span class="bk-card-ref">${escapeHtml(b.code)}</span>
-                <span class="status-pill is-${escapeHtml(b.status)}">${escapeHtml(b.status.replace('_', ' '))}</span>
+                <div class="bk-card-badges">
+                  <span class="pay-chip ${isPaid ? 'is-paid' : ''}">${escapeHtml(payText)}</span>
+                  <span class="status-pill is-${escapeHtml(b.status || 'pending')}">${escapeHtml(statusText)}</span>
+                </div>
               </div>
               <div class="bk-card-guest">
                 <strong>${escapeHtml(b.guest_name)}</strong>
-                <a href="tel:${escapeHtml(tel)}" class="bk-card-phone">${escapeHtml(b.guest_phone)}</a>
+                ${tel ? `<a href="tel:${escapeHtml(tel)}" class="bk-card-phone">${escapeHtml(b.guest_phone)}</a>` : ''}
               </div>
               <div class="bk-card-meta">
                 <div>
-                  <div>${escapeHtml(b.room_name)} ×${b.rooms_count}</div>
-                  <div class="muted" style="margin:0;">${fmtDate(b.check_in)} → ${fmtDate(b.check_out)} (${b.nights}n)</div>
+                  <div class="bk-card-room">${escapeHtml(b.room_name || 'Room')} ×${Number(b.rooms_count) || 1}</div>
+                  <div class="muted" style="margin:2px 0 0;">${fmtDate(b.check_in)} → ${fmtDate(b.check_out)} · ${Number(b.nights) || 1}n</div>
                 </div>
                 <strong>${inr(b.total_amount)}</strong>
               </div>
               <div class="bk-card-actions">
-                ${qa ? `<button type="button" class="btn btn-primary btn-sm" data-quick-status="${qa.status}" data-bk-id="${b.id}" data-bk-code="${escapeHtml(b.code)}">${qa.label}</button>` : ''}
+                ${qa ? `<button type="button" class="btn btn-primary btn-sm bk-act-primary" data-quick-status="${qa.status}" data-bk-id="${b.id}" data-bk-code="${escapeHtml(b.code)}">${qa.label}</button>` : ''}
                 <a href="${getWhatsappLink(b)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">WhatsApp</a>
-                <button type="button" class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(JSON.stringify(b))}">Manage</button>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-booking-id="${b.id}">Manage</button>
               </div>
             </article>
           `;
@@ -289,16 +310,49 @@ function renderBookingsView(rows) {
   return tableHtml + cardsHtml;
 }
 
+function resetBookingFilters() {
+  state.bookingFilter = 'all';
+  state.bookingSearch = '';
+  const search = $('booking-search');
+  if (search) search.value = '';
+  document.querySelectorAll('#booking-status-tabs .chip-btn').forEach((b) =>
+    b.classList.toggle('is-active', b.dataset.status === 'all'),
+  );
+  loadBookings();
+}
+
 async function loadBookings() {
-  const params = new URLSearchParams({
-    status: state.bookingFilter,
-    q: state.bookingSearch,
-  });
-  const data = await api(`/api/admin/bookings?${params.toString()}`);
-  $('all-bookings-table').innerHTML = renderBookingsView(data.bookings);
-  if (state.bookingFilter === 'all' && !state.bookingSearch) {
-    const pending = data.bookings.filter((b) => b.status === 'pending').length;
-    setPendingBadges(pending);
+  const container = $('all-bookings-table');
+  const countLabel = $('bookings-count-label');
+  const clearBtn = $('bookings-clear-filter');
+  const isFiltered = state.bookingFilter !== 'all' || Boolean(state.bookingSearch);
+  if (clearBtn) clearBtn.hidden = !isFiltered;
+
+  try {
+    const params = new URLSearchParams({
+      status: state.bookingFilter,
+      q: state.bookingSearch,
+    });
+    const data = await api(`/api/admin/bookings?${params.toString()}`);
+    const list = Array.isArray(data.bookings) ? data.bookings : [];
+    if (countLabel) {
+      const label = state.bookingFilter === 'all' ? 'total' : state.bookingFilter.replace(/_/g, ' ');
+      countLabel.textContent = `${list.length} reservation${list.length === 1 ? '' : 's'} · ${label}`;
+    }
+    container.innerHTML = renderBookingsView(list, { isFiltered });
+    if (!isFiltered) {
+      const pending = list.filter((b) => b.status === 'pending').length;
+      setPendingBadges(pending);
+    }
+  } catch (ex) {
+    if (countLabel) countLabel.textContent = 'Unable to load bookings';
+    container.innerHTML = `
+      <div class="empty-state">
+        <strong>Could not load bookings</strong>
+        <p>${escapeHtml(ex.message || 'Check your connection and try again.')}</p>
+        <button type="button" class="btn btn-primary btn-sm" data-retry-bookings="1">Retry</button>
+      </div>
+    `;
   }
 }
 
@@ -734,12 +788,15 @@ function bindEvents() {
     }
   });
 
+  $('bookings-clear-filter')?.addEventListener('click', resetBookingFilters);
+
   $('booking-status-tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.chip-btn');
     if (!btn) return;
     document.querySelectorAll('#booking-status-tabs .chip-btn').forEach((b) =>
       b.classList.toggle('is-active', b === btn),
     );
+    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     state.bookingFilter = btn.dataset.status;
     loadBookings();
   });

@@ -137,7 +137,11 @@
               <button type="button" class="chip-btn" data-status="completed">Completed</button>
               <button type="button" class="chip-btn" data-status="cancelled">Cancelled</button>
             </div>
-            <input type="search" class="search-input" id="booking-search" placeholder="Search code, guest, phone…" />
+            <input type="search" class="search-input" id="booking-search" placeholder="Search code, guest, phone…" aria-label="Search bookings" />
+          </div>
+          <div class="bookings-subbar" id="bookings-subbar">
+            <span id="bookings-count-label">All reservations</span>
+            <button type="button" class="btn-link" id="bookings-clear-filter" hidden>Clear filters</button>
           </div>
           <div class="card">
             <div class="table-wrap" id="all-bookings-table"></div>
