@@ -292,34 +292,54 @@ function getFilteredGallery() {
   );
 }
 
+function updateGalleryRailNav() {
+  const grid = document.getElementById('gallery-grid');
+  const prevBtn = document.getElementById('gallery-prev');
+  const nextBtn = document.getElementById('gallery-next');
+  if (!grid || !prevBtn || !nextBtn) return;
+
+  const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth);
+  prevBtn.disabled = grid.scrollLeft <= 6;
+  nextBtn.disabled = maxScroll <= 6 || grid.scrollLeft >= maxScroll - 6;
+}
+
+function initGalleryRailControls() {
+  const grid = document.getElementById('gallery-grid');
+  const prevBtn = document.getElementById('gallery-prev');
+  const nextBtn = document.getElementById('gallery-next');
+  if (!grid || !prevBtn || !nextBtn) return;
+
+  const scrollByCard = (dir) => {
+    const firstTile = grid.querySelector('.gallery-tile');
+    const step = firstTile ? firstTile.getBoundingClientRect().width + 16 : Math.round(grid.clientWidth * 0.8);
+    grid.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  prevBtn.addEventListener('click', () => scrollByCard(-1));
+  nextBtn.addEventListener('click', () => scrollByCard(1));
+  grid.addEventListener('scroll', updateGalleryRailNav, { passive: true });
+  window.addEventListener('resize', updateGalleryRailNav, { passive: true });
+}
+
 function renderGallery() {
   const grid = document.getElementById('gallery-grid');
   if (!grid) return;
   const items = getFilteredGallery();
   const note = document.getElementById('gallery-count-note');
   if (note) {
-    note.textContent = `${items.length} photograph${items.length === 1 ? '' : 's'} · Tap any image for full screen`;
+    note.textContent = `${items.length} photograph${items.length === 1 ? '' : 's'} · Swipe to explore · Tap any image for full screen`;
   }
 
   if (!items.length) {
     grid.innerHTML = `<p class="section-note">No photographs in this category yet.</p>`;
+    updateGalleryRailNav();
     return;
   }
 
   grid.innerHTML = items
-    .map((item, idx) => {
-      const spanClass =
-        state.galleryFilter === 'all'
-          ? idx === 0
-            ? 'is-feature'
-            : idx === 5
-              ? 'is-wide'
-              : ''
-          : idx === 0 && items.length >= 3
-            ? 'is-feature'
-            : '';
-      return `
-      <button type="button" class="gallery-tile ${spanClass}" data-lightbox-index="${idx}" aria-label="View ${escapeHtml(item.title)}">
+    .map(
+      (item, idx) => `
+      <button type="button" class="gallery-tile" data-lightbox-index="${idx}" aria-label="View ${escapeHtml(item.title)}">
         <img
           src="${escapeHtml(item.image_url)}"
           alt="${escapeHtml(item.title)} — ${escapeHtml(item.caption || 'BN Palace Kolkata')}"
@@ -338,9 +358,12 @@ function renderGallery() {
           ${item.caption ? `<span class="gallery-cap">${escapeHtml(item.caption)}</span>` : ''}
         </span>
       </button>
-    `;
-    })
+    `,
+    )
     .join('');
+
+  grid.scrollTo({ left: 0 });
+  requestAnimationFrame(updateGalleryRailNav);
 }
 
 function renderReviews() {
@@ -666,6 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollEffects();
   initFilterTabs();
   initRoomsCarouselScrollSync();
+  initGalleryRailControls();
   initMyBookings();
   initLightbox();
   updateSavedCountBadge();

@@ -1,6 +1,7 @@
 /* ==========================================================================
-   BN Palace · Patra Group — Admin Portal Controller
-   Real-time sync with Express + SQLite DB and Cloudflare R2 object storage.
+   BN Palace · Patra Group — Admin Portal Controller (Mobile-First)
+   Real-time sync with SQLite DB, Cloudflare R2, 1-tap check-in/out,
+   and inline room price / availability / visibility controls.
    ========================================================================== */
 
 const state = {
@@ -41,7 +42,7 @@ function toast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => { el.hidden = true; }, 3000);
+  toast._t = setTimeout(() => { el.hidden = true; }, 2800);
 }
 
 async function api(url, opts = {}) {
@@ -61,20 +62,38 @@ async function api(url, opts = {}) {
 function showAuth() {
   $('auth-screen').hidden = false;
   $('admin-shell').hidden = true;
+  const bnav = $('mobile-bottom-nav');
+  if (bnav) bnav.hidden = true;
 }
 
 function showShell() {
   $('auth-screen').hidden = true;
   $('admin-shell').hidden = false;
+  const bnav = $('mobile-bottom-nav');
+  if (bnav) bnav.hidden = false;
+
   const chip = $('storage-chip');
   const pill = $('media-storage-pill');
+  const mobDot = $('mobile-storage-dot');
   if (state.storage?.mode === 'r2') {
     chip.textContent = `R2 Active · ${state.storage.bucket || 'Cloudflare'}`;
     pill.textContent = 'Cloudflare R2';
+    if (mobDot) mobDot.textContent = 'R2 Connected';
   } else {
     chip.textContent = 'Local Storage (Add R2 keys)';
     pill.textContent = 'Local Volume';
+    if (mobDot) mobDot.textContent = 'Local Storage';
   }
+}
+
+function setPendingBadges(count) {
+  const n = Number(count || 0);
+  ['nav-pending-badge', 'mob-pending-badge'].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = String(n);
+    el.hidden = n === 0;
+  });
 }
 
 /* ---------- Navigation ---------- */
@@ -93,6 +112,14 @@ async function switchTab(tab) {
   document.querySelectorAll('.side-link').forEach((b) =>
     b.classList.toggle('is-active', b.dataset.tab === tab),
   );
+  document.querySelectorAll('.mob-tab[data-tab]').forEach((b) =>
+    b.classList.toggle('is-active', b.dataset.tab === tab),
+  );
+  const moreTab = $('mob-more-tab');
+  if (moreTab) {
+    moreTab.classList.toggle('is-active', tab === 'reviews' || tab === 'settings');
+  }
+
   document.querySelectorAll('.tab-panel').forEach((p) => {
     p.hidden = p.id !== `tab-${tab}`;
   });
@@ -101,12 +128,14 @@ async function switchTab(tab) {
 
   const actions = $('topbar-actions');
   if (tab === 'rooms') {
-    actions.innerHTML = '<button type="button" class="btn btn-primary btn-sm" id="add-room-btn">+ Add Room Type</button>';
+    actions.innerHTML = '<button type="button" class="btn btn-primary btn-sm" id="add-room-btn">+ Add Room</button>';
     $('add-room-btn')?.addEventListener('click', () => openRoomModal(null));
   } else {
     actions.innerHTML = '<button type="button" class="btn btn-outline btn-sm" id="refresh-tab-btn">Refresh</button>';
     $('refresh-tab-btn')?.addEventListener('click', () => switchTab(tab));
   }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
   if (tab === 'overview') await loadOverview();
   if (tab === 'bookings') await loadBookings();
@@ -121,34 +150,32 @@ async function switchTab(tab) {
 async function loadOverview() {
   const data = await api('/api/admin/dashboard');
   const m = data.metrics;
-  const badge = $('nav-pending-badge');
-  badge.textContent = String(m.pending_count);
-  badge.hidden = m.pending_count === 0;
+  setPendingBadges(m.pending_count);
 
   $('kpi-grid').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Confirmed Revenue</div>
+      <div class="kpi-label">Revenue</div>
       <div class="kpi-val">${inr(m.confirmed_revenue)}</div>
-      <div class="kpi-sub">${m.confirmed_bookings} confirmed / completed</div>
+      <div class="kpi-sub">${m.confirmed_bookings} confirmed</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Tonight’s Occupancy</div>
+      <div class="kpi-label">Occupancy</div>
       <div class="kpi-val">${m.occupancy_rate}%</div>
-      <div class="kpi-sub">${m.occupied_tonight} of ${m.total_units} rooms booked</div>
+      <div class="kpi-sub">${m.occupied_tonight} / ${m.total_units} tonight</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Pending Requests</div>
+      <div class="kpi-label">Pending</div>
       <div class="kpi-val">${m.pending_count}</div>
-      <div class="kpi-sub">Awaiting confirmation</div>
+      <div class="kpi-sub">Needs action</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Today’s Movement</div>
+      <div class="kpi-label">In / Out</div>
       <div class="kpi-val">${m.arrivals_today} / ${m.departures_today}</div>
-      <div class="kpi-sub">Check-ins / Check-outs</div>
+      <div class="kpi-sub">Today</div>
     </div>
   `;
 
-  $('recent-bookings-table').innerHTML = renderBookingsTable(data.recent_bookings);
+  $('recent-bookings-table').innerHTML = renderBookingsView(data.recent_bookings);
 
   $('inventory-bars').innerHTML = data.rooms_summary
     .map((r) => {
@@ -166,11 +193,26 @@ async function loadOverview() {
     .join('');
 }
 
-/* ---------- Bookings ---------- */
+/* ---------- Bookings (Table on Desktop, Action Cards on Mobile) ---------- */
 
-function renderBookingsTable(rows) {
+function getQuickAction(b) {
+  if (b.status === 'pending') return { status: 'confirmed', label: 'Confirm' };
+  if (b.status === 'confirmed') return { status: 'checked_in', label: 'Check In' };
+  if (b.status === 'checked_in') return { status: 'completed', label: 'Check Out' };
+  return null;
+}
+
+function getWhatsappLink(b) {
+  const digits = String(b.guest_phone || '').replace(/\D+/g, '');
+  const phone = digits.length === 10 ? `91${digits}` : digits;
+  const msg = `Hello ${b.guest_name}, your reservation ${b.code} at BN Palace (${b.room_name}, ${b.check_in} to ${b.check_out}) is ${b.status.replace('_', ' ').toUpperCase()}.`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+}
+
+function renderBookingsView(rows) {
   if (!rows.length) return '<p class="muted">No reservations found.</p>';
-  return `
+
+  const tableHtml = `
     <table>
       <thead>
         <tr>
@@ -180,28 +222,71 @@ function renderBookingsTable(rows) {
           <th>Dates</th>
           <th>Total</th>
           <th>Status</th>
-          <th></th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         ${rows
-          .map(
-            (b) => `
-          <tr>
-            <td><strong>${escapeHtml(b.code)}</strong></td>
-            <td>${escapeHtml(b.guest_name)}<br><span class="muted">${escapeHtml(b.guest_phone)}</span></td>
-            <td>${escapeHtml(b.room_name)} ×${b.rooms_count}</td>
-            <td>${fmtDate(b.check_in)} → ${fmtDate(b.check_out)}</td>
-            <td><strong>${inr(b.total_amount)}</strong></td>
-            <td><span class="status-pill is-${escapeHtml(b.status)}">${escapeHtml(b.status.replace('_', ' '))}</span></td>
-            <td><button type="button" class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(JSON.stringify(b))}">Manage</button></td>
-          </tr>
-        `,
-          )
+          .map((b) => {
+            const qa = getQuickAction(b);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(b.code)}</strong></td>
+                <td>${escapeHtml(b.guest_name)}<br><span class="muted">${escapeHtml(b.guest_phone)}</span></td>
+                <td>${escapeHtml(b.room_name)} ×${b.rooms_count}</td>
+                <td>${fmtDate(b.check_in)} → ${fmtDate(b.check_out)}</td>
+                <td><strong>${inr(b.total_amount)}</strong></td>
+                <td><span class="status-pill is-${escapeHtml(b.status)}">${escapeHtml(b.status.replace('_', ' '))}</span></td>
+                <td>
+                  <div class="tbl-actions">
+                    ${qa ? `<button type="button" class="btn btn-sm btn-checkin" data-quick-status="${qa.status}" data-bk-id="${b.id}" data-bk-code="${escapeHtml(b.code)}">${qa.label}</button>` : ''}
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(JSON.stringify(b))}">Manage</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
           .join('')}
       </tbody>
     </table>
   `;
+
+  const cardsHtml = `
+    <div class="bookings-cards">
+      ${rows
+        .map((b) => {
+          const qa = getQuickAction(b);
+          const tel = String(b.guest_phone || '').replace(/[^+\d]/g, '');
+          return `
+            <article class="bk-card">
+              <div class="bk-card-top">
+                <span class="bk-card-ref">${escapeHtml(b.code)}</span>
+                <span class="status-pill is-${escapeHtml(b.status)}">${escapeHtml(b.status.replace('_', ' '))}</span>
+              </div>
+              <div class="bk-card-guest">
+                <strong>${escapeHtml(b.guest_name)}</strong>
+                <a href="tel:${escapeHtml(tel)}" class="bk-card-phone">${escapeHtml(b.guest_phone)}</a>
+              </div>
+              <div class="bk-card-meta">
+                <div>
+                  <div>${escapeHtml(b.room_name)} ×${b.rooms_count}</div>
+                  <div class="muted" style="margin:0;">${fmtDate(b.check_in)} → ${fmtDate(b.check_out)} (${b.nights}n)</div>
+                </div>
+                <strong>${inr(b.total_amount)}</strong>
+              </div>
+              <div class="bk-card-actions">
+                ${qa ? `<button type="button" class="btn btn-primary btn-sm" data-quick-status="${qa.status}" data-bk-id="${b.id}" data-bk-code="${escapeHtml(b.code)}">${qa.label}</button>` : ''}
+                <a href="${getWhatsappLink(b)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">WhatsApp</a>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-booking="${escapeHtml(JSON.stringify(b))}">Manage</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+
+  return tableHtml + cardsHtml;
 }
 
 async function loadBookings() {
@@ -210,16 +295,35 @@ async function loadBookings() {
     q: state.bookingSearch,
   });
   const data = await api(`/api/admin/bookings?${params.toString()}`);
-  $('all-bookings-table').innerHTML = renderBookingsTable(data.bookings);
+  $('all-bookings-table').innerHTML = renderBookingsView(data.bookings);
+  if (state.bookingFilter === 'all' && !state.bookingSearch) {
+    const pending = data.bookings.filter((b) => b.status === 'pending').length;
+    setPendingBadges(pending);
+  }
+}
+
+async function quickUpdateBookingStatus(id, code, status) {
+  const updateBody = { status };
+  if (status === 'completed') updateBody.payment_status = 'paid';
+  await api(`/api/admin/bookings/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updateBody),
+  });
+  const labelMap = {
+    confirmed: 'Confirmed',
+    checked_in: 'Checked in',
+    completed: 'Checked out & marked paid',
+    cancelled: 'Cancelled',
+  };
+  toast(`${code}: ${labelMap[status] || status}`);
+  if (state.tab === 'overview') await loadOverview();
+  else await loadBookings();
 }
 
 function openBookingDialog(booking) {
   const dialog = $('booking-edit-dialog');
   const body = $('booking-edit-body');
-  const waDigits = String(booking.guest_phone || '').replace(/\D+/g, '');
-  const waUrl = `https://wa.me/${waDigits.length === 10 ? '91' + waDigits : waDigits}?text=${encodeURIComponent(
-    `Hello ${booking.guest_name}, your reservation ${booking.code} at BN Palace (${booking.room_name}, ${booking.check_in} to ${booking.check_out}) is ${booking.status.toUpperCase()}.`,
-  )}`;
 
   body.innerHTML = `
     <dl class="detail-dl">
@@ -259,7 +363,7 @@ function openBookingDialog(booking) {
       </div>
       <div class="dialog-actions" style="flex-wrap:wrap;">
         <button type="submit" class="btn btn-primary">Save Update</button>
-        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp Guest</a>
+        <a href="${getWhatsappLink(booking)}" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp Guest</a>
         <button type="button" class="btn btn-danger" id="bk-del-btn" style="margin-left:auto;">Delete</button>
       </div>
     </form>
@@ -294,7 +398,7 @@ function openBookingDialog(booking) {
   dialog.showModal();
 }
 
-/* ---------- Rooms & Rates ---------- */
+/* ---------- Rooms & Rates (Inline Quick Price, Units & Live Toggle) ---------- */
 
 async function loadRooms() {
   const data = await api('/api/admin/rooms');
@@ -309,19 +413,51 @@ async function loadRooms() {
             <h3>${escapeHtml(r.name)}</h3>
             <span class="status-pill ${r.is_active ? 'is-confirmed' : 'is-cancelled'}">${r.is_active ? 'Live' : 'Hidden'}</span>
           </div>
-          <p class="muted">${r.area_sqft} sq ft · ${escapeHtml(r.bed_type)} · ${r.total_units} room unit(s)</p>
-          <div class="room-adm-meta">
-            <span class="room-adm-price">${inr(r.base_price)} <span class="muted">/ night</span></span>
-            <span class="muted">${escapeHtml(r.category)}</span>
+          <p class="muted" style="margin:0;">${r.area_sqft} sq ft · ${escapeHtml(r.bed_type)} · ${escapeHtml(r.category)}</p>
+
+          <div class="room-quick-bar">
+            <div class="rq-block">
+              <span>Available Units</span>
+              <div class="rq-stepper">
+                <button type="button" class="rq-step-btn" data-unit-step="-1" data-room-id="${r.id}" aria-label="Decrease rooms">−</button>
+                <strong id="rq-units-${r.id}">${r.total_units}</strong>
+                <button type="button" class="rq-step-btn" data-unit-step="1" data-room-id="${r.id}" aria-label="Increase rooms">+</button>
+              </div>
+            </div>
+
+            <div class="rq-block">
+              <span>Nightly Rate (₹)</span>
+              <div class="rq-price-edit">
+                <input type="number" min="100" step="50" id="rq-price-${r.id}" value="${r.base_price}" aria-label="Nightly rate for ${escapeHtml(r.name)}" />
+                <button type="button" class="rq-save-price" data-save-price="${r.id}">Save</button>
+              </div>
+            </div>
           </div>
+
           <div class="room-adm-actions">
-            <button type="button" class="btn btn-primary btn-sm" data-edit-room="${r.id}">Edit Room &amp; Rate</button>
+            <button type="button" class="btn btn-primary btn-sm" data-edit-room="${r.id}">Edit Details &amp; Photo</button>
+            <button type="button" class="room-toggle-btn" data-toggle-room="${r.id}">
+              ${r.is_active ? 'Hide' : 'Show Live'}
+            </button>
           </div>
         </div>
       </article>
     `,
     )
     .join('');
+}
+
+async function patchRoomQuick(roomId, updates, msg) {
+  const room = state.rooms.find((r) => r.id === Number(roomId));
+  if (!room) return;
+  const res = await api(`/api/admin/rooms/${room.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...room, ...updates }),
+  });
+  Object.assign(room, res.room);
+  toast(msg);
+  await loadRooms();
 }
 
 function openRoomModal(room) {
@@ -343,6 +479,10 @@ function openRoomModal(room) {
   $('rm-image-url').value = room?.image_url || '';
   $('rm-active').checked = room ? room.is_active : true;
   $('rm-image-file').value = '';
+
+  const delBtn = $('rm-del-btn');
+  if (delBtn) delBtn.hidden = !room;
+
   $('room-edit-dialog').showModal();
 }
 
@@ -411,9 +551,26 @@ async function loadSettings() {
   }
 }
 
+/* ---------- Dialog Light-Dismiss Fallback ---------- */
+
+function initDialogFallbacks() {
+  if ('closedBy' in HTMLDialogElement.prototype) return;
+  const outside = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+    let downOutside = false;
+    dialog.addEventListener('pointerdown', (e) => { downOutside = outside(e, dialog); });
+    dialog.addEventListener('pointerup', (e) => { if (downOutside && outside(e, dialog)) dialog.close(); });
+  });
+}
+
 /* ---------- Wire Events ---------- */
 
 function bindEvents() {
+  initDialogFallbacks();
+
   $('toggle-pw-btn').addEventListener('click', (e) => {
     const input = $('login-password');
     const show = input.type === 'password';
@@ -442,24 +599,102 @@ function bindEvents() {
     }
   });
 
-  $('logout-btn').addEventListener('click', async () => {
+  const handleLogout = async () => {
     await api('/api/admin/logout', { method: 'POST' });
+    $('mobile-more-dialog')?.close();
     showAuth();
-  });
+  };
+  $('logout-btn').addEventListener('click', handleLogout);
+  $('mob-logout-btn')?.addEventListener('click', handleLogout);
 
-  document.querySelectorAll('.side-link').forEach((btn) =>
+  // Desktop sidebar + Mobile bottom nav tabs
+  document.querySelectorAll('.side-link, .mob-tab[data-tab]').forEach((btn) =>
     btn.addEventListener('click', () => switchTab(btn.dataset.tab)),
   );
 
-  document.addEventListener('click', (e) => {
+  // Mobile More sheet triggers
+  const openMore = () => $('mobile-more-dialog')?.showModal();
+  $('mob-more-tab')?.addEventListener('click', openMore);
+  $('mobile-more-btn')?.addEventListener('click', openMore);
+
+  document.querySelectorAll('[data-more-tab]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      $('mobile-more-dialog')?.close();
+      switchTab(btn.dataset.moreTab);
+    }),
+  );
+
+  document.addEventListener('click', async (e) => {
     const jump = e.target.closest('[data-jump-tab]');
     if (jump) switchTab(jump.dataset.jumpTab);
 
     const closer = e.target.closest('[data-close-dialog]');
     if (closer) $(closer.dataset.closeDialog)?.close();
 
+    // 1-tap booking status workflow (Confirm / Check In / Check Out)
+    const quickStatus = e.target.closest('[data-quick-status]');
+    if (quickStatus) {
+      try {
+        await quickUpdateBookingStatus(
+          quickStatus.dataset.bkId,
+          quickStatus.dataset.bkCode,
+          quickStatus.dataset.quickStatus,
+        );
+      } catch (ex) {
+        toast(ex.message);
+      }
+      return;
+    }
+
     const editBooking = e.target.closest('[data-edit-booking]');
     if (editBooking) openBookingDialog(JSON.parse(editBooking.dataset.editBooking));
+
+    // Inline room unit +/- stepper
+    const stepBtn = e.target.closest('[data-unit-step]');
+    if (stepBtn) {
+      const id = Number(stepBtn.dataset.roomId);
+      const room = state.rooms.find((r) => r.id === id);
+      if (!room) return;
+      const nextUnits = Math.max(1, Number(room.total_units) + Number(stepBtn.dataset.unitStep));
+      try {
+        await patchRoomQuick(id, { total_units: nextUnits }, `${room.name}: ${nextUnits} rooms`);
+      } catch (ex) {
+        toast(ex.message);
+      }
+      return;
+    }
+
+    // Inline room price save
+    const priceBtn = e.target.closest('[data-save-price]');
+    if (priceBtn) {
+      const id = Number(priceBtn.dataset.savePrice);
+      const input = $(`rq-price-${id}`);
+      const nextPrice = Math.max(100, Number(input?.value) || 0);
+      try {
+        await patchRoomQuick(id, { base_price: nextPrice }, `Rate updated to ${inr(nextPrice)}/night`);
+      } catch (ex) {
+        toast(ex.message);
+      }
+      return;
+    }
+
+    // One-tap Live / Hidden room toggle
+    const toggleBtn = e.target.closest('[data-toggle-room]');
+    if (toggleBtn) {
+      const id = Number(toggleBtn.dataset.toggleRoom);
+      const room = state.rooms.find((r) => r.id === id);
+      if (!room) return;
+      try {
+        await patchRoomQuick(
+          id,
+          { is_active: !room.is_active },
+          `${room.name} is now ${!room.is_active ? 'Live' : 'Hidden'}`,
+        );
+      } catch (ex) {
+        toast(ex.message);
+      }
+      return;
+    }
 
     const editRoom = e.target.closest('[data-edit-room]');
     if (editRoom) {
@@ -564,6 +799,19 @@ function bindEvents() {
     } finally {
       saveBtn.disabled = false;
       saveBtn.textContent = 'Save Room';
+    }
+  });
+
+  $('rm-del-btn')?.addEventListener('click', async () => {
+    const id = $('rm-id').value;
+    if (!id || !confirm('Remove this room? If it has bookings, it will be hidden safely instead.')) return;
+    try {
+      const res = await api(`/api/admin/rooms/${id}`, { method: 'DELETE' });
+      $('room-edit-dialog').close();
+      toast(res.deactivated ? 'Room hidden (has past bookings)' : 'Room deleted');
+      await loadRooms();
+    } catch (ex) {
+      toast(ex.message);
     }
   });
 

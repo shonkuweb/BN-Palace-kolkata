@@ -180,3 +180,608 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .side-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
   .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
 }
+
+
+/* ==========================================================================
+   Mobile-First Admin Console Upgrade (Native App Feel)
+   ========================================================================== */
+
+/* Desktop defaults: hide mobile-only chrome & mobile card feeds */
+.mobile-appbar,
+.mobile-bottom-nav,
+.bookings-cards {
+  display: none;
+}
+
+.sheet-handle {
+  display: none;
+}
+
+/* Booking Card Feed (used on mobile, clean scannable actions) */
+.bookings-cards {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bk-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(28, 23, 19, 0.03);
+}
+
+.bk-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bk-card-ref {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-card-guest {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bk-card-guest strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bk-card-phone {
+  font-size: 13px;
+  color: var(--forest);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.bk-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-card-meta strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.bk-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.bk-card-actions .btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+/* Inline Quick Controls on Room Cards */
+.room-quick-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+}
+
+.rq-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rq-block > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+}
+
+.rq-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-pill);
+  padding: 3px;
+}
+
+.rq-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: #ede8df;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.rq-step-btn:active {
+  background: var(--forest);
+  color: #fff;
+}
+
+.rq-stepper strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rq-price-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-pill);
+  padding: 2px 4px 2px 10px;
+}
+
+.rq-price-edit input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.rq-save-price {
+  flex-shrink: 0;
+  border: 0;
+  background: var(--forest);
+  color: #fff;
+  border-radius: var(--r-pill);
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.room-toggle-btn {
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.room-adm-actions {
+  flex-wrap: wrap;
+}
+
+.room-adm-actions .btn {
+  flex: 1 1 auto;
+}
+
+/* Quick Booking Row Action Pills (Desktop table too!) */
+.tbl-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-checkin {
+  background: #e9f3ee;
+  color: var(--forest);
+  border-color: rgba(22, 48, 41, 0.22);
+}
+
+.btn-checkin:hover {
+  background: var(--forest);
+  color: #fff;
+}
+
+/* More Sheet Menu */
+.more-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.more-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  text-decoration: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.more-menu-item strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.more-menu-item span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.more-menu-item.is-danger strong {
+  color: var(--danger);
+}
+
+/* ---------- Mobile Breakpoint (≤ 860px): True App Experience ---------- */
+@media (max-width: 860px) {
+  .admin-shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  /* Slim sticky top app bar */
+  .mobile-appbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: 58px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #141a18;
+    color: #f4efe6;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mobile-appbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-appbar-brand .monogram {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 15px;
+    background: rgba(232, 216, 181, 0.16);
+    border: 1px solid rgba(232, 216, 181, 0.3);
+  }
+
+  .mobile-appbar-brand strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1.05;
+  }
+
+  .mobile-r2-status {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9be0b9;
+  }
+
+  .mobile-appbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .appbar-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f4efe6;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* Workspace safe-area padding above fixed bottom bar */
+  .workspace {
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .topbar-title {
+    font-size: 28px;
+  }
+
+  /* 2×2 compact KPI grid */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .kpi-val {
+    font-size: 26px;
+    margin-top: 6px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .panel-grid-2 {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  /* Horizontal swipe filter chips + full-width search */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .status-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .status-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip-btn {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 0 15px;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  /* Swap desktop table to native mobile cards */
+  .table-wrap table {
+    display: none;
+  }
+
+  .bookings-cards {
+    display: flex;
+  }
+
+  /* Remove outer card chrome around Bookings feed on mobile for cleaner breathing room */
+  #tab-bookings > .card {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* Horizontal compact Media tiles on mobile */
+  .media-grid {
+    gap: 10px;
+  }
+
+  .media-tile {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .media-tile img {
+    width: 108px;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .media-tile-body {
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .media-tile-body .muted {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .media-tile-actions .btn-sm {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  /* Touch-friendly inputs (16px avoids iOS zoom) */
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 46px;
+  }
+
+  /* Fixed Frosted Bottom Tab Bar */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border-top: 1px solid var(--hairline-strong);
+    box-shadow: 0 -6px 24px rgba(28, 23, 19, 0.06);
+  }
+
+  .mob-tab {
+    border: 0;
+    background: none;
+    padding: 5px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .mob-tab.is-active {
+    color: var(--forest);
+  }
+
+  .mob-tab-icon-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .mob-badge {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: var(--r-pill);
+    background: var(--brass);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Bottom Sheet Modals on Mobile */
+  .admin-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0 0;
+    max-height: 90dvh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    transform: translateY(24px);
+    opacity: 0;
+    transition: transform 0.3s var(--ease), opacity 0.25s var(--ease), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+  }
+
+  .admin-dialog[open] {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .admin-dialog[open] {
+      transform: translateY(36px);
+      opacity: 0;
+    }
+  }
+
+  .dialog-inner {
+    padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .sheet-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: rgba(28, 23, 19, 0.16);
+    margin: 0 auto 14px;
+  }
+
+  .dialog-actions {
+    flex-direction: column;
+  }
+
+  .dialog-actions .btn {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+
+  .toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .room-quick-bar {
+    grid-template-columns: 1fr;
+  }
+}
