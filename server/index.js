@@ -914,6 +914,16 @@ app.get(['/admin', '/admin/*'], (_req, res) => {
   res.sendFile(fs.existsSync(adminHtml) ? adminHtml : path.resolve('admin.html'));
 });
 
+app.get(['/room', '/room/*'], (_req, res) => {
+  const roomHtml = path.join(staticRoot, 'room.html');
+  res.sendFile(fs.existsSync(roomHtml) ? roomHtml : path.resolve('room.html'));
+});
+
+app.get(['/checkout', '/checkout/*'], (_req, res) => {
+  const checkoutHtml = path.join(staticRoot, 'checkout.html');
+  res.sendFile(fs.existsSync(checkoutHtml) ? checkoutHtml : path.resolve('checkout.html'));
+});
+
 app.get('*', (_req, res) => {
   const indexHtml = path.join(staticRoot, 'index.html');
   res.sendFile(fs.existsSync(indexHtml) ? indexHtml : path.resolve('index.html'));

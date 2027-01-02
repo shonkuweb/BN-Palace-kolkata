@@ -10,6 +10,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        room: resolve(__dirname, 'room.html'),
+        checkout: resolve(__dirname, 'checkout.html'),
         admin: resolve(__dirname, 'admin.html'),
       },
     },

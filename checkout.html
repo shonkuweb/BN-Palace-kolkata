@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Checkout — BN Palace · Patra Group</title>
+    <meta name="description" content="Complete your direct reservation at BN Palace, Patra Group. No advance payment required — pay at hotel on check-in." />
+    <meta name="theme-color" content="#FAF8F4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23163029'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23E8D8B5'%3EBN%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/pages.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#co-main">Skip to checkout</a>
+
+    <header class="subpage-header">
+      <div class="header-inner">
+        <a href="/#rooms" class="subpage-back" id="co-back-link">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5l-5 5 5 5" />
+          </svg>
+          <span>Back</span>
+        </a>
+
+        <a href="/" class="brand" aria-label="BN Palace home">
+          <span class="brand-monogram" aria-hidden="true">BN</span>
+          <span class="brand-text">
+            <span class="brand-name" data-brand-name>BN Palace</span>
+            <span class="brand-group" data-brand-group>Patra Group</span>
+          </span>
+        </a>
+
+        <span class="secure-chip">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>
+          Pay at Hotel
+        </span>
+      </div>
+    </header>
+
+    <main class="co-main" id="co-main">
+      <div class="container">
+        <div class="co-heading-block">
+          <p class="eyebrow" id="co-eyebrow">Direct Reservation · BN Palace</p>
+          <h1 class="co-title" id="co-title">Confirm your stay</h1>
+        </div>
+
+        <nav aria-label="Checkout progress" class="co-stepper-wrap">
+          <ol class="stepper-list">
+            <li class="stepper-item is-active" id="co-step-ind-1" aria-current="step">
+              <span class="stepper-dot">1</span>
+              <span class="stepper-text">Stay &amp; Extras</span>
+            </li>
+            <li class="stepper-line" aria-hidden="true"><span id="co-fill-1"></span></li>
+            <li class="stepper-item" id="co-step-ind-2">
+              <span class="stepper-dot">2</span>
+              <span class="stepper-text">Guest Details</span>
+            </li>
+            <li class="stepper-line" aria-hidden="true"><span id="co-fill-2"></span></li>
+            <li class="stepper-item" id="co-step-ind-3">
+              <span class="stepper-dot">3</span>
+              <span class="stepper-text">Confirmed</span>
+            </li>
+          </ol>
+        </nav>
+
+        <!-- Full-page Checkout Workspace -->
+        <form id="checkout-form" novalidate>
+          <div class="co-grid" id="checkout-workspace">
+            <div class="co-form-col">
+              <!-- Suite Switcher Banner -->
+              <div class="co-suite-banner">
+                <div class="co-suite-photo">
+                  <img id="co-suite-img" src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/room-superior.webp" alt="Selected BN Palace suite" />
+                </div>
+                <div class="co-suite-info">
+                  <p class="eyebrow" style="margin:0;">Selected Suite</p>
+                  <h2 id="co-suite-name">Loading…</h2>
+                  <p id="co-suite-specs"></p>
+                  <div class="room-switch-wrap" style="border-top:0; padding-top:4px; flex-wrap:wrap;">
+                    <label for="co-room-select">Switch / upgrade</label>
+                    <select id="co-room-select" aria-label="Change room type"></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dates & Duration -->
+              <section class="checkout-card" id="co-section-dates">
+                <div class="checkout-card-head">
+                  <h2>Your Dates</h2>
+                  <div class="preset-pills" role="group" aria-label="Quick stay duration">
+                    <button type="button" class="preset-pill" data-nights-preset="1">1 Night</button>
+                    <button type="button" class="preset-pill" data-nights-preset="2">2 Nights</button>
+                    <button type="button" class="preset-pill" data-nights-preset="3">3 Nights</button>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field compact-field">
+                    <label for="co-checkin">Check-in · 12:00 PM</label>
+                    <input type="date" id="co-checkin" required />
+                  </div>
+                  <div class="field compact-field">
+                    <label for="co-checkout">Check-out · 11:00 AM</label>
+                    <input type="date" id="co-checkout" required />
+                  </div>
+                </div>
+              </section>
+
+              <!-- Tactile Rooms & Guests Steppers -->
+              <section class="checkout-card">
+                <div class="checkout-card-head">
+                  <h2>Rooms &amp; Guests</h2>
+                  <span class="checkout-hint" id="co-avail-hint"></span>
+                </div>
+                <div class="stepper-controls-grid">
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Rooms</strong>
+                      <span>Private suites</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="co-rooms" data-step-dir="-1" aria-label="Decrease rooms">−</button>
+                      <output id="co-rooms-out" for="co-rooms">1</output>
+                      <button type="button" class="counter-btn" data-step-target="co-rooms" data-step-dir="1" aria-label="Increase rooms">+</button>
+                    </div>
+                    <input type="hidden" id="co-rooms" value="1" />
+                  </div>
+
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Adults</strong>
+                      <span>Ages 13+</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="co-adults" data-step-dir="-1" aria-label="Decrease adults">−</button>
+                      <output id="co-adults-out" for="co-adults">2</output>
+                      <button type="button" class="counter-btn" data-step-target="co-adults" data-step-dir="1" aria-label="Increase adults">+</button>
+                    </div>
+                    <input type="hidden" id="co-adults" value="2" />
+                  </div>
+
+                  <div class="stepper-box">
+                    <div class="stepper-box-meta">
+                      <strong>Children</strong>
+                      <span>Ages 0–12</span>
+                    </div>
+                    <div class="pill-counter">
+                      <button type="button" class="counter-btn" data-step-target="co-children" data-step-dir="-1" aria-label="Decrease children">−</button>
+                      <output id="co-children-out" for="co-children">0</output>
+                      <button type="button" class="counter-btn" data-step-target="co-children" data-step-dir="1" aria-label="Increase children">+</button>
+                    </div>
+                    <input type="hidden" id="co-children" value="0" />
+                  </div>
+                </div>
+              </section>
+
+              <!-- Optional Comfort Add-ons -->
+              <section class="checkout-card">
+                <div class="checkout-card-head">
+                  <h2>Enhance Your Stay</h2>
+                  <span class="checkout-hint">Optional</span>
+                </div>
+                <div class="addon-group">
+                  <label class="switch-row addon-row" for="co-breakfast">
+                    <span class="addon-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 8h1a4 4 0 0 1 0 8h-1" />
+                        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                        <path d="M6 2v3M10 2v3M14 2v3" />
+                      </svg>
+                    </span>
+                    <div class="addon-copy">
+                      <strong>Morning Tea &amp; Breakfast</strong>
+                      <span>Fresh Darjeeling tea &amp; plated breakfast · ₹<span id="co-breakfast-rate">199</span>/adult/night</span>
+                    </div>
+                    <span class="addon-price-tag" id="co-breakfast-live">+₹0</span>
+                    <input type="checkbox" id="co-breakfast" class="ios-switch" />
+                  </label>
+
+                  <label class="switch-row addon-row" for="co-pickup">
+                    <span class="addon-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+                      </svg>
+                    </span>
+                    <div class="addon-copy">
+                      <strong>Private Airport Pickup (CCU)</strong>
+                      <span>Meet-and-greet AC cab from Kolkata Airport · ₹<span id="co-pickup-rate">499</span></span>
+                    </div>
+                    <span class="addon-price-tag" id="co-pickup-live">+₹0</span>
+                    <input type="checkbox" id="co-pickup" class="ios-switch" />
+                  </label>
+                </div>
+              </section>
+
+              <!-- Primary Guest Details -->
+              <section class="checkout-card" id="co-section-guest">
+                <h2 class="checkout-section-h">Primary Guest Details</h2>
+                <div class="field">
+                  <label for="guest-name">Full name <span aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="guest-name"
+                    name="guest_name"
+                    required
+                    minlength="2"
+                    maxlength="120"
+                    autocomplete="name"
+                    enterkeyhint="next"
+                    data-error="guest-name-error"
+                    placeholder="As shown on your government ID"
+                  />
+                  <span class="error-msg" id="guest-name-error">
+                    <span role="img" aria-label="Error">!</span> Please enter your full name.
+                  </span>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="guest-phone">Mobile / WhatsApp <span aria-hidden="true">*</span></label>
+                    <span class="hint" id="guest-phone-hint">Instant booking confirmation &amp; directions</span>
+                    <input
+                      type="tel"
+                      id="guest-phone"
+                      name="guest_phone"
+                      required
+                      inputmode="tel"
+                      autocomplete="tel"
+                      pattern="[0-9+\-\s()]{10,18}"
+                      enterkeyhint="next"
+                      aria-describedby="guest-phone-hint"
+                      data-error="guest-phone-error"
+                      placeholder="+91 98765 43210"
+                    />
+                    <span class="error-msg" id="guest-phone-error">
+                      <span role="img" aria-label="Error">!</span> Enter a valid 10-digit phone number.
+                    </span>
+                  </div>
+
+                  <div class="field">
+                    <label for="guest-email">Email address</label>
+                    <span class="hint" id="guest-email-hint">Optional — for digital receipt copy</span>
+                    <input
+                      type="email"
+                      id="guest-email"
+                      name="guest_email"
+                      autocomplete="email"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      aria-describedby="guest-email-hint"
+                      data-error="guest-email-error"
+                      placeholder="you@example.com"
+                    />
+                    <span class="error-msg" id="guest-email-error">
+                      <span role="img" aria-label="Error">!</span> Enter an email like you@example.com.
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Arrival Window Pills -->
+              <section class="checkout-card">
+                <h2 class="checkout-section-h">Expected Arrival Window</h2>
+                <div class="arrival-pills" role="radiogroup" aria-label="Estimated arrival time" id="arrival-pills">
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="12:00 PM – 3:00 PM" checked /><span>12:00 – 3:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="3:00 PM – 6:00 PM" /><span>3:00 – 6:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="6:00 PM – 9:00 PM" /><span>6:00 – 9:00 PM</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="9:00 PM – 12:00 AM" /><span>9 PM – 12 AM · Late Flight</span></label>
+                  <label class="arrival-pill"><input type="radio" name="arrival_window" value="Early check-in request" /><span>Early Check-in Request</span></label>
+                </div>
+                <input type="hidden" id="guest-arrival" name="arrival_time" value="12:00 PM – 3:00 PM" />
+              </section>
+
+              <!-- Special Requests -->
+              <section class="checkout-card">
+                <h2 class="checkout-section-h">Special Requests <span class="opt-tag">Optional</span></h2>
+                <div class="request-chips" id="request-chips">
+                  <button type="button" class="req-chip" data-req="Quiet room preference">Quiet floor</button>
+                  <button type="button" class="req-chip" data-req="Late night arrival — please keep room ready">Late arrival</button>
+                  <button type="button" class="req-chip" data-req="Extra pillow &amp; blanket">Extra pillow</button>
+                  <button type="button" class="req-chip" data-req="Flight no. for airport pickup: ">Add flight no.</button>
+                </div>
+                <div class="field" style="margin-bottom: 0;">
+                  <label for="guest-requests" class="visually-hidden">Special requests</label>
+                  <textarea
+                    id="guest-requests"
+                    name="special_requests"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Flight number for pickup, quiet floor preference, extra pillow…"
+                  ></textarea>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right / Top Mobile Summary Card featuring real suite photo -->
+            <aside class="co-summary-col" aria-label="Order summary">
+              <div class="co-summary-card">
+                <div class="co-summary-hero">
+                  <img id="co-summary-img" src="https://pub-ce8688bc6c654bcfb99716f7c9373bcd.r2.dev/bn-palace/room-superior.webp" alt="BN Palace suite" />
+                  <div class="co-summary-hero-overlay">
+                    <strong id="co-summary-name">BN Palace Suite</strong>
+                    <span id="co-summary-dates">—</span>
+                  </div>
+                </div>
+                <div class="co-summary-body">
+                  <div class="fare-card-top">
+                    <h2 class="fare-heading">Order Summary</h2>
+                    <span class="direct-badge">Direct Rate</span>
+                  </div>
+                  <div id="co-savings-banner" class="savings-banner" hidden></div>
+                  <div id="co-fare-breakdown" class="fare-lines"></div>
+                  <p class="form-alert" id="co-submit-error" role="alert" hidden></p>
+                  <button type="submit" class="btn-pill btn-pill-primary full-w checkout-cta" id="co-confirm-btn">
+                    <span class="btn-label">Confirm Reservation</span>
+                    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 10h12M11 5l5 5-5 5" />
+                    </svg>
+                  </button>
+                  <ul class="trust-list">
+                    <li>
+                      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                      No prepayment · Pay at hotel on arrival
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                      Free cancellation before check-in day
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8-4-4" /></svg>
+                      Instant reference &amp; WhatsApp pass
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </form>
+
+        <!-- Full-Page Boarding-Pass Confirmation -->
+        <div id="checkout-confirmation" class="co-confirm-wrap" hidden></div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name" data-brand-name>BN Palace</span>
+          <span class="brand-group" data-brand-group>Patra Group</span>
+          <p class="footer-note">Direct reservations with transparent pricing and personal front-desk care.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/">Home</a>
+          <a href="/#rooms">Rooms &amp; Suites</a>
+          <a href="/#gallery">Gallery</a>
+          <a href="/#location">Location</a>
+          <a href="/admin">Admin Portal</a>
+        </nav>
+        <div class="footer-contact">
+          <a id="footer-phone" href="tel:+919330467877">+91 93304 67877</a>
+          <a id="footer-email" href="mailto:reservations@bnpalacekolkata.com">reservations@bnpalacekolkata.com</a>
+          <span class="footer-copy">© <span id="footer-year">2027</span> BN Palace, Patra Group</span>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/checkout.js"></script>
+  </body>
+</html>
