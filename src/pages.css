@@ -750,3 +750,664 @@
   max-width: 100%;
   min-width: 240px;
 }
+
+
+/* ==========================================================================
+   Zero-Scroll 3-Step Checkout Wizard (.cw-*)
+   Fits cleanly inside 100dvh on both mobile (390×844) and desktop (1440×900)
+   ========================================================================== */
+
+.cw-body {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.cw-app {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 58px auto 1fr;
+  overflow: hidden;
+}
+
+.cw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 16px;
+  background: rgba(250, 248, 244, 0.94);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cw-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.cw-brand .brand-monogram {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--brass-soft);
+  font-size: 14px;
+}
+
+.cw-brand .brand-name {
+  font-size: 19px;
+}
+
+.cw-chip {
+  font-size: 11px;
+  padding: 5px 10px;
+}
+
+.cw-stepper-bar {
+  padding: 10px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cw-stepper {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 6px 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(28, 23, 19, 0.04);
+}
+
+.cw-stepper .stepper-item {
+  font-size: 12px;
+  gap: 6px;
+}
+
+.cw-stepper .stepper-dot {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.cw-stage {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 0;
+}
+
+.cw-frame {
+  width: 100%;
+  max-width: 980px;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 0;
+  background: var(--surface);
+}
+
+/* Desktop side visual card (hidden on mobile to keep step 100% zero-scroll) */
+.cw-visual {
+  display: none;
+}
+
+.cw-pane {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cw-step {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: wizardSwap 0.28s var(--ease-silk) both;
+}
+
+.cw-step[hidden] {
+  display: none !important;
+}
+
+@keyframes wizardSwap {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.cw-pane-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cw-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 1.35rem + 0.8vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* Compact suite strip (mobile primary selector) */
+.cw-suite-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+}
+
+.cw-suite-strip img {
+  width: 68px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.cw-suite-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cw-suite-meta select {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 2px 0;
+  outline: none;
+  cursor: pointer;
+}
+
+.cw-suite-meta span {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cw-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cw-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.cw-group-head .preset-pill {
+  padding: 3px 10px;
+  font-size: 11.5px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.cw-date-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.cw-input-box {
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cw-input-box:first-child {
+  border-right: 1px solid var(--hairline-strong);
+}
+
+.cw-input-box label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.cw-input-box input {
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 0;
+  width: 100%;
+  outline: none;
+}
+
+/* Compact 3-up horizontal counters */
+.cw-counters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cw-counter {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 8px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.cw-counter > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.cw-counter .pill-counter {
+  width: 100%;
+  justify-content: space-between;
+  padding: 2px;
+  gap: 2px;
+}
+
+.cw-counter .counter-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+
+.cw-counter output {
+  font-size: 13.5px;
+}
+
+/* Compact 2-up Add-on chips */
+.cw-addons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cw-addon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.cw-addon:has(:checked) {
+  border-color: var(--forest);
+  background: #f2f7f4;
+}
+
+.cw-addon strong {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.cw-addon > div > span {
+  font-size: 11.5px;
+  color: var(--forest);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-addon .ios-switch {
+  width: 38px;
+  height: 22px;
+}
+
+.cw-addon .ios-switch::after {
+  width: 16px;
+  height: 16px;
+}
+
+.cw-addon .ios-switch:checked::after {
+  transform: translateX(16px);
+}
+
+/* Step 2 compact inputs */
+.cw-recap-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--bg-linen);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.cw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cw-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cw-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg);
+  font-size: max(1rem, 14px);
+}
+
+.cw-field input:focus {
+  outline: none;
+  border-color: var(--forest);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(22, 48, 41, 0.11);
+}
+
+.cw-field input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.cw-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cw-arrival-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cw-arrival-pills .arrival-pill {
+  flex: 1 1 auto;
+}
+
+.cw-arrival-pills span {
+  width: 100%;
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+/* Pinned Bottom Action Bar (Never scrolls away!) */
+.cw-action-bar {
+  flex-shrink: 0;
+  padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cw-right-submit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cw-total-block {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.cw-total-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.cw-total-amt {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-next-btn {
+  min-height: 44px;
+  padding: 0 22px;
+}
+
+/* Step 3 compact boarding pass fitting inside the same frame */
+.cw-done-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+}
+
+.cw-done-card {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cw-done-hero {
+  background: linear-gradient(135deg, #163029 0%, #0f231e 100%);
+  color: #f6f1e7;
+  padding: 20px 18px;
+  text-align: center;
+}
+
+.cw-done-hero .bp-check {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+}
+
+.cw-done-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.cw-done-hero p {
+  margin: 4px 0 12px;
+  font-size: 12.5px;
+  color: rgba(246, 241, 231, 0.8);
+}
+
+.cw-done-body {
+  padding: 16px;
+}
+
+.cw-done-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  font-size: 13px;
+}
+
+.cw-done-grid dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.cw-done-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Desktop Elevated Two-Column Single-Viewport Frame */
+@media (min-width: 860px) {
+  .cw-stage {
+    padding: 22px 24px;
+    align-items: center;
+  }
+
+  .cw-frame {
+    height: min(620px, calc(100dvh - 148px));
+    grid-template-columns: 0.92fr 1.08fr;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    box-shadow: 0 24px 60px rgba(28, 23, 19, 0.1);
+  }
+
+  .cw-visual {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: #1a1612;
+  }
+
+  .cw-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cw-visual-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(16, 13, 10, 0.14) 0%, rgba(16, 13, 10, 0.36) 48%, rgba(16, 13, 10, 0.9) 100%);
+  }
+
+  .cw-visual-info {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 28px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cw-visual-info > strong {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.06;
+  }
+
+  .cw-visual-info > span {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .cw-desktop-fare {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cw-desktop-fare .fare-row {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .cw-desktop-fare .fare-row.is-total {
+    color: #fff;
+    border-top-color: rgba(255, 255, 255, 0.28);
+    padding-top: 8px;
+  }
+
+  .cw-savings-pill {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 4px 11px;
+    border-radius: var(--r-pill);
+    background: rgba(232, 216, 181, 0.2);
+    border: 1px solid rgba(232, 216, 181, 0.45);
+    color: var(--brass-soft);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .cw-pane-scroll {
+    padding: 24px 28px 14px;
+    gap: 15px;
+  }
+
+  .cw-action-bar {
+    padding: 14px 28px;
+  }
+
+  .cw-stepper .stepper-text {
+    display: inline;
+  }
+}
+
+@media (max-width: 420px) {
+  .cw-two-col {
+    grid-template-columns: 1fr;
+  }
+  .cw-pane-scroll {
+    padding: 12px 14px 10px;
+    gap: 11px;
+  }
+  .cw-action-bar {
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  }
+}

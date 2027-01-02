@@ -1,6 +1,6 @@
 /* ==========================================================================
-   BN Palace · Patra Group — Dedicated Checkout Page Controller (/checkout)
-   Full-page booking experience synced live with SQLite backend & R2 CDN.
+   BN Palace · Patra Group — Zero-Scroll 3-Step Checkout Wizard (/checkout)
+   Steps 1 → 2 → 3 swap smoothly in place inside 100dvh with no page scroll.
    ========================================================================== */
 
 import {
@@ -26,6 +26,7 @@ const state = {
   settings: {},
   rooms: [],
   room: null,
+  step: 1,
 };
 
 function getPricing() {
@@ -87,7 +88,7 @@ function updateStepperBounds() {
     : 4;
   const hint = document.getElementById('co-avail-hint');
   if (hint && room) {
-    hint.textContent = rawAvail <= 0 ? 'Sold out for these dates' : rawAvail <= 2 ? `Only ${rawAvail} suite${rawAvail === 1 ? '' : 's'} left` : `${rawAvail} open`;
+    hint.textContent = rawAvail <= 0 ? 'Sold out' : rawAvail <= 2 ? `${rawAvail} left` : `${rawAvail} open`;
   }
 
   const bounds = {
@@ -114,8 +115,7 @@ function renderRoomVisuals() {
   if (!room) return;
   document.getElementById('co-suite-img').src = room.image_url;
   document.getElementById('co-suite-img').alt = room.name;
-  document.getElementById('co-suite-name').textContent = room.name;
-  document.getElementById('co-suite-specs').textContent = `${room.area_sqft} sq ft · ${room.bed_type} · Up to ${room.max_adults + room.max_children} guests · ${formatINR(room.base_price)}/night`;
+  document.getElementById('co-suite-specs').textContent = `${room.area_sqft} sq ft · ${room.bed_type} · ${formatINR(room.base_price)}/night`;
   document.getElementById('co-summary-img').src = room.image_url;
   document.getElementById('co-summary-img').alt = room.name;
   document.getElementById('co-summary-name').textContent = room.name;
@@ -133,15 +133,8 @@ function renderRoomVisuals() {
   if (select) {
     select.innerHTML = state.rooms
       .map((r) => {
-        const diff = r.base_price - room.base_price;
-        const diffLabel =
-          r.id === room.id
-            ? 'Selected'
-            : diff > 0
-              ? `+${formatINR(diff)}/n`
-              : `-${formatINR(Math.abs(diff))}/n`;
         const avail = typeof r.available_units === 'number' ? r.available_units : r.total_units;
-        return `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''} ${avail <= 0 ? 'disabled' : ''}>${escapeHtml(r.name)} · ${formatINR(r.base_price)}/n${avail <= 0 ? ' (Sold out)' : r.id === room.id ? '' : ` (${diffLabel})`}</option>`;
+        return `<option value="${r.id}" ${r.id === room.id ? 'selected' : ''} ${avail <= 0 ? 'disabled' : ''}>${escapeHtml(r.name)} · ${formatINR(r.base_price)}/n${avail <= 0 ? ' (Sold out)' : ''}</option>`;
       })
       .join('');
   }
@@ -152,8 +145,6 @@ function renderSummary() {
   const p = getPricing();
   if (!p) return;
 
-  document.getElementById('co-breakfast-rate').textContent = String(p.breakfastFee);
-  document.getElementById('co-pickup-rate').textContent = String(p.pickupFee);
   document.getElementById('co-breakfast-live').textContent = `+${formatINR(p.breakfastPotential)}`;
   document.getElementById('co-pickup-live').textContent = `+${formatINR(p.pickupFee)}`;
 
@@ -161,35 +152,49 @@ function renderSummary() {
     btn.classList.toggle('is-active', Number(btn.dataset.nightsPreset) === p.nights);
   });
 
-  document.getElementById('co-summary-dates').textContent = `${formatPrettyDate(p.checkIn)} → ${formatPrettyDate(p.checkOut)} · ${p.billNights} night${p.billNights > 1 ? 's' : ''} · ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}`;
+  const dateLine = `${formatPrettyDate(p.checkIn)} → ${formatPrettyDate(p.checkOut)} · ${p.billNights}N`;
+  document.getElementById('co-summary-dates').textContent = `${dateLine} · ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}`;
+  document.getElementById('co-recap-text').textContent = `${state.room.name} · ${p.billNights}N · ${p.adults + p.children} guest${p.adults + p.children > 1 ? 's' : ''}`;
+
+  document.getElementById('co-total-1').textContent = formatINR(p.totalAmount);
+  document.getElementById('co-total-2').textContent = formatINR(p.totalAmount);
 
   const savingsEl = document.getElementById('co-savings-banner');
   if (p.savingsAmount > 0) {
-    savingsEl.textContent = `Direct booking perk · You save ${formatINR(p.savingsAmount)} vs rack rate`;
+    savingsEl.textContent = `Save ${formatINR(p.savingsAmount)} with direct rate`;
     savingsEl.hidden = false;
   } else {
     savingsEl.hidden = true;
   }
 
-  document.getElementById('co-fare-breakdown').innerHTML = `
+  document.getElementById('co-fare-breakdown-desktop').innerHTML = `
     <div class="fare-row">
-      <span>${formatINR(state.room.base_price)} × ${p.billNights} night${p.billNights > 1 ? 's' : ''} × ${p.roomsCount} room${p.roomsCount > 1 ? 's' : ''}</span>
+      <span>${formatINR(state.room.base_price)} × ${p.billNights}n × ${p.roomsCount}</span>
       <strong>${formatINR(p.roomSubtotal)}</strong>
     </div>
-    ${p.breakfastTotal > 0 ? `<div class="fare-row"><span>Breakfast (${p.adults} adult${p.adults > 1 ? 's' : ''} × ${p.billNights}n)</span><strong>${formatINR(p.breakfastTotal)}</strong></div>` : ''}
-    ${p.pickupTotal > 0 ? `<div class="fare-row"><span>Airport pickup (CCU)</span><strong>${formatINR(p.pickupTotal)}</strong></div>` : ''}
+    ${p.breakfastTotal > 0 ? `<div class="fare-row"><span>Breakfast</span><strong>${formatINR(p.breakfastTotal)}</strong></div>` : ''}
+    ${p.pickupTotal > 0 ? `<div class="fare-row"><span>Airport cab</span><strong>${formatINR(p.pickupTotal)}</strong></div>` : ''}
     <div class="fare-row">
       <span>GST (${p.gstPct}%)</span>
       <strong>${formatINR(p.taxAmount)}</strong>
     </div>
     <div class="fare-row is-total">
-      <span>Total payable at hotel</span>
+      <span>Total (Pay at hotel)</span>
       <span>${formatINR(p.totalAmount)}</span>
     </div>
   `;
 }
 
-function setProgress(step) {
+function goToStep(step) {
+  state.step = step;
+  const p1 = document.getElementById('co-pane-1');
+  const p2 = document.getElementById('co-pane-2');
+  const p3 = document.getElementById('co-pane-3');
+
+  p1.hidden = step !== 1;
+  p2.hidden = step !== 2;
+  p3.hidden = step !== 3;
+
   [1, 2, 3].forEach((n) => {
     const el = document.getElementById(`co-step-ind-${n}`);
     if (!el) return;
@@ -200,93 +205,66 @@ function setProgress(step) {
   });
   document.getElementById('co-fill-1').style.width = step >= 2 ? '100%' : '0%';
   document.getElementById('co-fill-2').style.width = step >= 3 ? '100%' : '0%';
+
+  if (step === 2) {
+    renderSummary();
+    document.getElementById('guest-name')?.focus({ preventScroll: true });
+  }
 }
 
 function renderConfirmation(booking) {
-  document.getElementById('co-eyebrow').textContent = 'Reservation Confirmed · BN Palace';
-  document.getElementById('co-title').textContent = 'We look forward to welcoming you';
-  setProgress(3);
-
-  document.getElementById('checkout-form').hidden = true;
-  const wrap = document.getElementById('checkout-confirmation');
-  wrap.hidden = false;
-
-  wrap.innerHTML = `
-    <div class="boarding-pass">
-      <div class="bp-hero">
-        <div class="bp-check" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <h2>Reservation Confirmed</h2>
-        <p>Saved directly with BN Palace, Patra Group. Pay at the front desk upon arrival — no prepayment needed.</p>
-        <button type="button" class="bp-ref-btn" id="bp-copy-ref" title="Copy booking reference">
-          <span>${escapeHtml(booking.code)}</span>
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="bp-tear" aria-hidden="true"><span class="bp-tear-left"></span></div>
-
-      <div class="bp-body">
-        ${booking.room_image_url ? `
-          <div class="co-confirm-media">
-            <img src="${escapeHtml(booking.room_image_url)}" alt="${escapeHtml(booking.room_name)}" />
+  const pane = document.getElementById('co-pane-3');
+  pane.innerHTML = `
+    <div class="cw-done-scroll">
+      <div class="cw-done-card">
+        <div class="cw-done-hero">
+          <div class="bp-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
           </div>
-        ` : ''}
-
-        <div class="bp-timeline">
-          <div>
-            <small>Check-in</small>
-            <strong>${formatPrettyDate(booking.check_in)}</strong>
-            <span>From ${escapeHtml(state.settings.check_in_time || '12:00 PM')}</span>
-          </div>
-          <span class="bp-nights-pill">${booking.nights} night${booking.nights > 1 ? 's' : ''}</span>
-          <div>
-            <small>Check-out</small>
-            <strong>${formatPrettyDate(booking.check_out)}</strong>
-            <span>Until ${escapeHtml(state.settings.check_out_time || '11:00 AM')}</span>
-          </div>
+          <h1>Booking confirmed</h1>
+          <p>Pay at the hotel front desk on check-in.</p>
+          <button type="button" class="bp-ref-btn" id="bp-copy-ref" title="Copy reference">
+            <span>${escapeHtml(booking.code)}</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
         </div>
 
-        <dl class="pass-grid">
-          <div><dt>Guest</dt><dd>${escapeHtml(booking.guest_name)}</dd></div>
-          <div><dt>Phone</dt><dd>${escapeHtml(booking.guest_phone)}</dd></div>
-          <div><dt>Suite</dt><dd>${escapeHtml(booking.room_name)} × ${booking.rooms_count}</dd></div>
-          <div><dt>Guests</dt><dd>${booking.adults} adult${booking.adults > 1 ? 's' : ''}${booking.children ? `, ${booking.children} child` : ''}</dd></div>
-          <div><dt>Arrival Window</dt><dd>${escapeHtml(booking.arrival_time)}</dd></div>
-          <div><dt>Total Payable</dt><dd>${formatINR(booking.total_amount)} (incl. GST)</dd></div>
-        </dl>
+        <div class="cw-done-body">
+          <dl class="cw-done-grid">
+            <div><dt>Guest</dt><dd>${escapeHtml(booking.guest_name)}</dd></div>
+            <div><dt>Suite</dt><dd>${escapeHtml(booking.room_name)} ×${booking.rooms_count}</dd></div>
+            <div><dt>Check-in</dt><dd>${formatPrettyDate(booking.check_in)}</dd></div>
+            <div><dt>Check-out</dt><dd>${formatPrettyDate(booking.check_out)}</dd></div>
+            <div><dt>Arrival</dt><dd>${escapeHtml(booking.arrival_time)}</dd></div>
+            <div><dt>Total</dt><dd>${formatINR(booking.total_amount)}</dd></div>
+          </dl>
 
-        <div class="pass-actions">
-          <a class="btn-pill btn-pill-primary" href="${buildWhatsappUrl(booking, state.settings)}" target="_blank" rel="noopener noreferrer">
-            Confirm on WhatsApp
-          </a>
-          <button type="button" class="btn-pill btn-pill-outline" id="pass-ics-btn">Add to Calendar</button>
-          <button type="button" class="btn-pill btn-pill-outline" id="pass-print-btn">Print Pass</button>
-          <a href="/" class="btn-text">← Return Home</a>
+          <div class="cw-done-actions">
+            <a class="btn-pill btn-pill-primary btn-sm" href="${buildWhatsappUrl(booking, state.settings)}" target="_blank" rel="noopener noreferrer">WhatsApp Desk</a>
+            <button type="button" class="btn-pill btn-pill-outline btn-sm" id="pass-ics-btn">Calendar</button>
+            <button type="button" class="btn-pill btn-pill-outline btn-sm" id="pass-print-btn">Print</button>
+            <a href="/" class="btn-text">Home</a>
+          </div>
         </div>
-
-        <p class="bp-address-note">
-          <strong>BN Palace · Patra Group:</strong> ${escapeHtml(state.settings.address_line1 || 'Plot No. 701, Sukanta Pally West')}, ${escapeHtml(state.settings.city_postal || 'Kolkata 700065')} · Need directions? Call ${escapeHtml(state.settings.phone || '+91 93304 67877')}.
-        </p>
       </div>
     </div>
   `;
 
-  wrap.querySelector('#bp-copy-ref')?.addEventListener('click', () => {
+  pane.querySelector('#bp-copy-ref')?.addEventListener('click', () => {
     navigator.clipboard?.writeText(booking.code);
     showToast(`Copied ${booking.code}`);
   });
-  wrap.querySelector('#pass-ics-btn')?.addEventListener('click', () => {
+  pane.querySelector('#pass-ics-btn')?.addEventListener('click', () => {
     downloadBookingIcs(booking, state.settings);
     showToast('Calendar invite downloaded');
   });
-  wrap.querySelector('#pass-print-btn')?.addEventListener('click', () => window.print());
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  pane.querySelector('#pass-print-btn')?.addEventListener('click', () => window.print());
+
+  goToStep(3);
 }
 
 async function refreshAvailability() {
@@ -352,27 +330,42 @@ function bindEvents() {
     }
   });
 
-  document.getElementById('request-chips').addEventListener('click', (e) => {
-    const chip = e.target.closest('.req-chip');
-    if (!chip) return;
-    const area = document.getElementById('guest-requests');
-    const addition = chip.dataset.req;
-    if (!area.value.includes(addition.trim())) {
-      area.value = area.value ? `${area.value.trim()} · ${addition}` : addition;
+  // Step 1 -> Step 2 in place
+  document.getElementById('co-next-btn').addEventListener('click', () => {
+    const p = getPricing();
+    const err = document.getElementById('co-step1-error');
+    if (!p || p.nights < 1) {
+      err.textContent = 'Select valid check-in and check-out dates.';
+      err.hidden = false;
+      return;
     }
-    area.focus();
+    const rawAvail = typeof state.room.available_units === 'number' ? state.room.available_units : state.room.total_units;
+    if (rawAvail <= 0) {
+      err.textContent = 'Selected suite is sold out for these dates. Choose another suite above.';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    goToStep(2);
   });
 
-  // Update stepper to step 2 as guest fills personal details
-  document.getElementById('co-section-guest').addEventListener('focusin', () => setProgress(2), { once: true });
+  document.getElementById('co-prev-btn').addEventListener('click', () => goToStep(1));
+  document.getElementById('co-edit-stay-btn').addEventListener('click', () => goToStep(1));
 
+  // Step 2 -> Submit -> Step 3 in place
   document.getElementById('checkout-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    if (!form.checkValidity()) {
-      setProgress(2);
-      form.querySelector(':invalid')?.focus();
-      form.reportValidity();
+    if (state.step === 1) {
+      document.getElementById('co-next-btn').click();
+      return;
+    }
+
+    const nameEl = document.getElementById('guest-name');
+    const phoneEl = document.getElementById('guest-phone');
+    const emailEl = document.getElementById('guest-email');
+    if (!nameEl.checkValidity() || !phoneEl.checkValidity() || !emailEl.checkValidity()) {
+      [nameEl, phoneEl, emailEl].find((el) => !el.checkValidity())?.focus({ preventScroll: true });
+      e.currentTarget.reportValidity();
       return;
     }
 
@@ -381,15 +374,8 @@ function bindEvents() {
     const btn = document.getElementById('co-confirm-btn');
     const lbl = btn.querySelector('.btn-label');
     err.hidden = true;
-
-    if (!p || p.nights < 1) {
-      err.textContent = 'Please select valid check-in and check-out dates.';
-      err.hidden = false;
-      return;
-    }
-
     btn.disabled = true;
-    lbl.textContent = 'Securing your suite…';
+    lbl.textContent = 'Booking…';
 
     try {
       const res = await fetch('/api/bookings', {
@@ -404,9 +390,9 @@ function bindEvents() {
           children: p.children,
           include_breakfast: p.includeBreakfast,
           airport_pickup: p.airportPickup,
-          guest_name: document.getElementById('guest-name').value.trim(),
-          guest_phone: document.getElementById('guest-phone').value.trim(),
-          guest_email: document.getElementById('guest-email').value.trim(),
+          guest_name: nameEl.value.trim(),
+          guest_phone: phoneEl.value.trim(),
+          guest_email: emailEl.value.trim(),
           arrival_time: document.getElementById('guest-arrival').value,
           special_requests: document.getElementById('guest-requests').value.trim(),
         }),
@@ -432,7 +418,7 @@ function bindEvents() {
       err.hidden = false;
     } finally {
       btn.disabled = false;
-      lbl.textContent = 'Confirm Reservation';
+      lbl.textContent = 'Confirm';
     }
   });
 }
@@ -470,6 +456,7 @@ async function boot() {
     renderRoomVisuals();
     renderSummary();
     bindEvents();
+    goToStep(1);
   } catch (err) {
     console.error(err);
     showToast('Could not connect to reservation server.');
